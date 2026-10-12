@@ -1,0 +1,16 @@
+# 编译产物
+*.o
+*.obj
+*.out
+*.exe
+*.a
+*.so
+*.dll
+*.dylib
+
+# 本地环境
+.agents/
+.aws/
+.codex/
+.env
+.env.*
