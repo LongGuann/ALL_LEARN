@@ -11,16 +11,19 @@ int main () {
     char *InPut = malloc(BUF_SIZE);  // 申请一块堆空间给字符指针变量
     
     if(InPut == NULL){
-        free(InPut);
         return 1;
     }
 
     fgets(InPut, BUF_SIZE, stdin);  // 键盘输入字符串
+    // if (fgets(InPut, BUF_SIZE, stdin) == NULL) { free(InPut); return 1; }
+    // 上文是对fgets做空写入检查,如果返回为空值,此时应当释放堆空间并且结束进程
+
     InPut[strcspn(InPut, "\n")] = '\0';
 
     int Flag = 1;                   // 准备一个标志位作为指针的基底,方便内容的推进
     int Num_Char = 1;               // 准备了压缩数字变量,用来记录重复出现的字符个数
-    while(Flag <= strlen(InPut)){   // 循环次数需要小于等于字符串的长度
+    int InPut_Len = strlen(InPut);
+    while(Flag <= InPut_Len){   // 循环次数需要小于等于字符串的长度
         if (InPut[Flag] == InPut[Flag - 1]) // 一次判定字符串当前字符和前一个字符是否相同, 如果字符相同, 则计数加一
         {
             Num_Char++;
