@@ -103,15 +103,15 @@ void DelNode_data(Node *head, int data) {    // 删除节点传入第一个参�
 // 删除节点 按照下标删除----对应真实节点
 void DelNode_Index(Node *head, int index) { // 按照下标删除节点 给定的第一个参数是链表头节点, 第二个参数是下标
     if(index < 0) return;   // 如果下标小于0, 退出程序
-    Node *临时节点 = head;
-    for(int i = 0; i < index && 临时节点->next != NULL; i++) {
-        临时节点 = 临时节点->next;
+    Node *tmp = head;       // 定义一个临时节点接受传入头节点的参数
+    for(int i = 0; i < index && tmp->next != NULL; i++) {   // 循环遍历直到tmp->next指向空或者i小于index为止
+        tmp = tmp->next;
     }
-    if(临时节点->next == NULL) return;
+    if(tmp->next == NULL) return;   // 如果tmp->next指向空,直接返回
 
-    Node *Del_node = 临时节点->next;
-    临时节点->next = Del_node->next;
-    free(Del_node);
+    Node *Del_node = tmp->next;     // 定义一个删除节点存放需要删除的节点
+    tmp->next = Del_node->next;     // 将当前节点的下一个节点更换为下一个节点的下一个节点(也就是说所需删除节点的下一个节点)
+    free(Del_node);                 // 释放删除节点,防止占用空间
 }
 
 
