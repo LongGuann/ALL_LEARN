@@ -141,10 +141,8 @@ int main() {
     traverseList(CreateList_First);
 
     //按照下标删除节点
-    DelNode_Index(CreateList_First, 0);
-    traverseList(CreateList_First);
-
-    
+    DelNode_Index(CreateList_First, 0); 
+    traverseList(CreateList_First); // 删除第一个节点
 
     return 0;
 }
