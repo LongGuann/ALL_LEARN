@@ -10,7 +10,7 @@ typedef struct DataTime {
     int month;
     int day;
     int hour;
-    int minture;
+    int minute;
 }DataTime;
 
 // 航班信息 --: 包含航班的详细信息
@@ -40,6 +40,17 @@ Flight *newFlight(const char *flight_number,  // 航班号
                   int total_seats,       // 飞机座位数量
                   DataTime departure_time// 时间 
                   );
+
+// 枚举结构体 用来表示选择航班的查询条件
+enum FLIGHTINFO {
+    FLIGHT_NUMBER_INFO = 1,   // 航班号
+    FLIGHT_DEPARTURE,    // 出发地
+    FLIGHT_DESTINATION,   // 目的地
+    FLIGHT_PRICE,        // 票价
+    FLIGHT_TIME,         // 时间
+    FLIGHT_TOTAL,       // 航班座位数量
+    FLIGHT_ALL,          // 全部
+};
 
 // 初始化航班系统
 FlightSystem *initFlightSystem();

@@ -54,15 +54,6 @@ snprintf(flight_node->departureCity,
     return flight_node;
 }
 
-// 枚举结构体 用来表示选择航班的查询条件
-enum FLIGHTINFO {
-    FLIGHT_NUMBER_INFO = 1,   // 航班号
-    FLIGHT_DEPARTURE,    // 出发地
-    FLIGHT_DESTINATION,   // 目的地
-    FLIGHT_PRICE,        // 票价
-    FLIGHT_TIME,         // 时间
-    FLIGHT_ALL,          // 全部
-};
 
 // 初始化航班系统
 FlightSystem *initFlightSystem() {
@@ -94,7 +85,7 @@ void displayFlightInfo(FlightSystem *system) {
     struct list_head *head = &system->flights->list;
     Flight *flight_node;
     list_for_each_entry(flight_node, head, list) {
-        printf("航班号: %s | 出发地: %s | 目的地: %s | 票价: %.2f | 剩余座位: %d | 总座位: %d | 航班状态: %d | 出发时间: %04d-%02d-%02d %02d:%02d\n",
+        printf("\n航班号: %s | 出发地: %s | 目的地: %s | 票价: %.2f | 剩余座位: %d | 总座位: %d | 航班状态: %d | 出发时间: %04d-%02d-%02d %02d:%02d\n",
                flight_node->flight_number,
                flight_node->departureCity,
                flight_node->destination,
@@ -106,7 +97,7 @@ void displayFlightInfo(FlightSystem *system) {
                flight_node->departure_time.month,
                flight_node->departure_time.day,
                flight_node->departure_time.hour,
-               flight_node->departure_time.minture);
+               flight_node->departure_time.minute);
     }
 
     printf("\n按任意键返回主菜单...\n");
@@ -134,7 +125,7 @@ void displayFlight(Flight *flight_node) {
         return;
     }
 
-    printf("航班号: %s | 出发地: %s | 目的地: %s | 票价: %.2f | 剩余座位: %d | 总座位: %d | 航班状态: %d | 出发时间: %04d-%02d-%02d %02d:%02d\n",
+    printf("\n航班号: %s | 出发地: %s | 目的地: %s | 票价: %.2f | 剩余座位: %d | 总座位: %d | 航班状态: %d | 出发时间: %04d-%02d-%02d %02d:%02d\n",
            flight_node->flight_number,
            flight_node->departureCity,
            flight_node->destination,
@@ -146,7 +137,7 @@ void displayFlight(Flight *flight_node) {
            flight_node->departure_time.month,
            flight_node->departure_time.day,
            flight_node->departure_time.hour,
-           flight_node->departure_time.minture);
+           flight_node->departure_time.minute);
 }
 
 // 航班查询 ---> 出发地
@@ -196,7 +187,7 @@ Flight *findFlightByTime(FlightSystem *system, DataTime departure_time) {
             flight_node->departure_time.month == departure_time.month &&
             flight_node->departure_time.day == departure_time.day     &&
             flight_node->departure_time.hour == departure_time.hour   &&
-            flight_node->departure_time.minture == departure_time.minture) {
+            flight_node->departure_time.minute == departure_time.minute) {
                 return flight_node;
             }
     }
@@ -216,7 +207,7 @@ void displayFlightInfoUser(FlightSystem *system) {
         printf("3. 按目的地查询\n");
         printf("4. 按票价查询\n");
         printf("5. 按时间查询\n");
-        printf("6. 显示所有航班信息\n");
+        printf("7. 显示所有航班信息\n");
         printf("0. 返回主菜单\n");
         printf("请选择查询方式: ");
         
@@ -263,7 +254,7 @@ void displayFlightInfoUser(FlightSystem *system) {
             case FLIGHT_TIME: {
                 DataTime departure_time;
                 printf("请输入出发时间 (格式: YYYY MM DD HH mm): ");
-                scanf("%d %d %d %d %d", &departure_time.year, &departure_time.month, &departure_time.day, &departure_time.hour, &departure_time.minture);
+                scanf("%d %d %d %d %d", &departure_time.year, &departure_time.month, &departure_time.day, &departure_time.hour, &departure_time.minute);
                 Flight *flight_node = findFlightByTime(system, departure_time);
                 displayFlight(flight_node);
                 break;
