@@ -42,7 +42,7 @@ void traverseStack(StrackNode *stack)
         return;
     }
     printf("Stack elements: ");
-
+    
     while (tmp != NULL)
     {
         printf("%d ", tmp->data);

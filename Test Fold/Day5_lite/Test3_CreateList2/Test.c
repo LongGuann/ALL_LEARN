@@ -57,12 +57,12 @@ void traverseList(Node *head) {
 
 // 插入链表节点 ---> 任意节点后
 void insertAfter(Node *prev_node, int data) {  // 参数一: 要插入节点的前驱节点 参数二: 要插入新节点的数据 
-    Node *new_node = creatNode(data);
+    Node *new_node = creatNode(data);   // 通过传入数据创建新节点
 
-    prev_node->next->prev = new_node;
-    new_node->next = prev_node->next;
-    prev_node->next = new_node;
-    new_node->prev = prev_node;
+    prev_node->next->prev = new_node;   // 将传入节点的下一个节点的前驱节点指向新节点
+    new_node->next = prev_node->next;   // 将新节点的后继节点指向为传入节点的后继节点
+    prev_node->next = new_node;         // 将传入节点的后继节点指向新节点
+    new_node->prev = prev_node;         // 将新节点的前驱节点指向传入节点
 }
 
 // 插入链表元素 ---> 头插法? 
@@ -160,12 +160,12 @@ int main() {
     // 将接受到的节点重新插入到原链表中
     insertBefore(CreatList_First, CreatList_Second->data);
     traverseList(CreatList_First);
-    
+
     // 销毁链表
     DeleteList(CreatList_First);
     CreatList_First = NULL;
 
-    printf("%p \n", CreatList_First);
+    printf("%p \n", CreatList_First);  
 
     return  0;
 }
