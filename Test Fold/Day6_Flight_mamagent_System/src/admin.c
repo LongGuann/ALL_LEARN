@@ -246,7 +246,7 @@ void flight_info_updata(FlightSystem *system) {
             char updata_flight_departureCity[CITY_CAP];
 
             fgets(updata_flight_departureCity, sizeof(updata_flight_departureCity), stdin);
-            updata_flight_departureCity[strcspn(updata_flight_departureCity, "\n")];
+            updata_flight_departureCity[strcspn(updata_flight_departureCity, "\n")] = 0;
 
             if(updata_flight_departureCity[0] == '\0') {
                 printf("出发地不能为空\n");
@@ -270,7 +270,7 @@ void flight_info_updata(FlightSystem *system) {
             char updata_flight_destination[CITY_CAP];
 
             fgets(updata_flight_destination, sizeof(updata_flight_destination), stdin);
-            updata_flight_destination[strcspn(updata_flight_destination, "\n")];
+            updata_flight_destination[strcspn(updata_flight_destination, "\n")] = 0;
 
             if(updata_flight_destination[0] == '\0') {
                 printf("目的地不能为空\n");
@@ -293,7 +293,7 @@ void flight_info_updata(FlightSystem *system) {
             printf("请输入新的票价: ");
             float updata_price;
             
-            scanf("%f", updata_price);
+            scanf("%f", &updata_price);
             clear_input_buffer();
 
             if(updata_price <= 0) {
@@ -314,7 +314,7 @@ void flight_info_updata(FlightSystem *system) {
         case FLIGHT_TIME :
             printf("请输入新的发机时间(年 月 日 时 分): ");
             int updata_year, updata_month, updata_day, updata_hour, updata_min;
-            if(scanf("%d %d %d %d %d", updata_year, updata_month, updata_day, updata_hour, updata_min) == 5 &&
+            if(scanf("%d %d %d %d %d", &updata_year, &updata_month, &updata_day, &updata_hour, &updata_min) == 5 &&
                                        is_datetime(updata_year, updata_month, updata_day, updata_hour, updata_min)) {
                     flight->departure_time.year = updata_year;
                     flight->departure_time.month = updata_month;
@@ -330,14 +330,26 @@ void flight_info_updata(FlightSystem *system) {
                 }else {
                     printf("时间错误\n");
                     return;
-                 }
+                }
+                break;
 
-
-        default:
+        case FLIGHT_TOTAL :
+            printf("请输入该次航班新的座位数量: ");
+            int updata_total;
+            if(scanf("%d", &updata_total) && updata_total > 0) {
+                flight->total_seats = updata_total;
+                printf("航班%s的售卖座位总量修改为%d", flight->flight_number, flight->total_seats);
+            }else {
+                printf("座位数错误\n");
+                return;
+            }
             break;
-            
+        
+        case 0:
+            return; // 返回主菜单
+        default:
+            printf("无效的选择，请重新输入。\n");
 
-            printf("航班%s修改成功\n", old_flight_number);
             return;
     }
 }
