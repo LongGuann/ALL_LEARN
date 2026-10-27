@@ -45,14 +45,46 @@ UserSubscribe *create_subscribe(const char *flight_number) {
 }
 
 // 用户注册
-int user_register(User *users, const char *username, const char *password) {
-    // 暂未使用参数
-    (void)users;
-    (void)password;
-    (void)username;
-    printf("注册功能尚未实现。\n");
-    return 0;
+int *user_register(User *users_head, const char *username, const char *password) {
+
+    if(username == NULL || password == NULL || users_head == NULL) {
+        printf("注册参数无效\n");
+        return 0;
+    }
+
+    if (username[0] == '\0' || password[0] == '\0') {
+        printf("用户名或密码不能为空。\n");
+        return 0;
+    }
+
+    if(strlen(username) >= USERNAME_CAP ||
+       strlen(password) >= PASSWORD_CAP) {
+        printf("用户名或密码长度不合规\n");
+        return 0;
+    }
+
+    User *pos;
+    list_for_each_entry(pos, &(users_head->list), list) {
+        if(strcmp(pos->userName, username) == 0) {
+            printf("用户名已存在 \n");
+            return 0;
+        }
+    }
+
+    User *new_user = create_user_node(username, password);
+    if(new_user == NULL) {
+        printf("用户创建失败\n");
+        return 0;
+    }
+
+    // 用户创建成功后将用户加入用户链表中
+    list_add_tail(&new_user->list, &users_head->list);
+
+    printf("用户%s注册成功!\n", new_user->userName);
+    return 1;
 }
+
+
 
 // 用户登录
 int user_logIn(User *users, const char *username, const char *password) {
