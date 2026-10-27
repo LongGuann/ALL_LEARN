@@ -354,11 +354,6 @@ void flight_info_updata(FlightSystem *system) {
     }
 }
 
-// 航班信息显示
-void flight_info_display(void) {
-    printf("航班信息显示功能尚未实现\n");
-}
-
 /* ---------- 退出前释放整条链 ---------- */
 void flight_list_destroy(FlightSystem *system)
 {

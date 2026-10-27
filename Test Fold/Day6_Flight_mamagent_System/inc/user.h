@@ -26,8 +26,10 @@ User *create_user_node(const char *username, const char *password);
 UserSubscribe *create_subscribe(const char *flight_number);
 
 int user_register(User *users, const char *username, const char *password);
-int user_logIn(User *users, const char *username, const char *password);
+User *user_logIn(User *users, const char *username, const char *password);
 int user_logOut(User *users, const char *username, const char *password);
+// 用户注销
+int user_del(User *users, const char *username, const char *password);
 
 int user_subScribe(User *users, const char *flight_number);
 int user_del_subScribe(User *users, const char *flight_number);
