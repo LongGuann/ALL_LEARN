@@ -10,6 +10,11 @@ User *create_user_node(const char *username, const char *password) {
         return NULL;
     }
 
+    if(username == NULL || password == NULL) {
+        printf("注册参数无效\n");
+        return 0;
+    }
+
     // 向新用户节点写入数据   // snprintf() 按数组容量写入，并在这里保证字符串正确结束
    snprintf(newUserNode->userName,
          sizeof newUserNode->userName,
@@ -45,7 +50,7 @@ UserSubscribe *create_subscribe(const char *flight_number) {
 }
 
 // 用户注册
-int *user_register(User *users_head, const char *username, const char *password) {
+int user_register(User *users_head, const char *username, const char *password) {
 
     if(username == NULL || password == NULL || users_head == NULL) {
         printf("注册参数无效\n");
@@ -87,24 +92,49 @@ int *user_register(User *users_head, const char *username, const char *password)
 
 
 // 用户登录
-int user_logIn(User *users, const char *username, const char *password) {
-    // 暂未使用参数
-    (void)users;
-    (void)username;
-    (void)password;
+User *user_logIn(User *users_head, const char *username, const char *password) {
 
-    printf("登录功能尚未实现。\n");
-    return 0;
+    if(users_head == NULL || username == NULL || password == NULL) {
+        printf("登录参数无效\n");
+        return NULL;
+    }
+
+    if (username[0] == '\0' || password[0] == '\0' ||
+        strlen(username) >= USERNAME_CAP ||
+        strlen(password) >= PASSWORD_CAP) {
+        printf("用户名或密码格式无效。\n");
+        return NULL;
+    }
+    
+    User *pos;
+    list_for_each_entry(pos, &(users_head->list), list) {
+        if(strcmp(pos->userName, username) == 0 && strcmp(pos->passWord, password) == 0) {
+            printf("用户%s登录成功\n", pos->userName);
+            return pos;
+        }
+    }
+    printf("用户名或密码错误\n");
+    return NULL;
+ 
 }
 
-// 用户注销
+// 用户退出登录
 int user_logOut(User *users, const char *username, const char *password) {
     // 暂未使用参数
     (void)users;
     (void)username;
     (void)password;
 
-    printf("注销功能尚未实现。\n");
+    printf("注销功能尚未实现。\n");     // 用户退出登录可以参考用户登录后, current_user = NULL; ---> 用户仍然保留在注册链表当中, 之后可以再次登录
+    return 0;
+}
+
+// 用户注销
+int user_del(User *users, const char *username, const char *password) {
+    // 暂未使用参数
+    (void)users;
+    (void)username;
+    (void)password;
     return 0;
 }
 
