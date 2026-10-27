@@ -10,16 +10,18 @@ enum MAINMENU
     MAIN_ADMIN_LOGIN,
     MAIN_SYSTEM_EXIT,
     // MAIN_USER_FIND,
-} selected;
+};
 
 // 主页菜单  --> 传入参数 FlightSystem *s 
-void main_menu()
+void main_menu(void)
 {
     // 初始化全局链表头）
     // if (uhead == NULL)
     // {
     //     uhead = create_user("HEAD", ""); // 创建头节点
     // }
+
+    int choice = 0;
     while (1)
     {
         // 每次打印内清下屏幕
@@ -33,9 +35,14 @@ void main_menu()
         printf("5. 用户查询 \n");
 
         printf("请选择: ");
-        scanf("%d", (int *)&selected);
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("输入无效, 返回上一级菜单。\n");
+            return;
+        }
+        getchar(); // 清除输入缓冲区中的换行符
 
-        switch (selected)
+        switch (choice)
         {
         case MAIN_USER_LOGIN:
             system("clear");

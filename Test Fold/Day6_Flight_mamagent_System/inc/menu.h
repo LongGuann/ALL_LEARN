@@ -7,4 +7,6 @@
 #include "flight.h"
 #include "admin.h"
 
+void main_menu(void);
+
 #endif

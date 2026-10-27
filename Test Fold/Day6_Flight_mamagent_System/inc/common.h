@@ -10,4 +10,10 @@
 #include "kernel_list.h"
 #include "list_ext.h"
 
+#define FLIGHT_NUMBER_CAP 20
+#define CITY_CAP          64
+#define USERNAME_CAP      32
+#define PASSWORD_CAP      64
+
+
 #endif

@@ -3,24 +3,47 @@
 // 航班系统
 
 // 创建新的航班节点
-Flight *newFlight(char *flight_number,  // 航班号
-                  char *destination,    // 终点站
-                  char *departureCity,  // 始发站
+Flight *newFlight(const char *flight_number,  // 航班号
+                  const char *destination,    // 终点站
+                  const char *departureCity,  // 始发站
                   float price,          // 价格
                   int total_seats,       // 飞机座位数量
                   DataTime departure_time// 时间 
                   )
 {
+
+    // 必须先检查空指针，才能调用 strlen()
+if (flight_number == NULL ||
+    destination == NULL ||
+    departureCity == NULL) {
+    printf("航班字符串参数不能为空指针。\n");
+    return NULL;
+}
+
+if (strlen(flight_number) >= FLIGHT_NUMBER_CAP ||
+    strlen(destination) >= CITY_CAP ||
+    strlen(departureCity) >= CITY_CAP) {
+    printf("航班号或城市名称过长。\n");
+    return NULL;
+}
+
     Flight *flight_node = malloc(sizeof(Flight));
     if(flight_node == NULL) {
         printf("newFlightNode create is failed\n");
         return NULL;
     }
-
     // 向新航班写入数据
-    strncpy(flight_node->flight_number, flight_number, sizeof(flight_node->flight_number));
-    strncpy(flight_node->destination, destination, sizeof(flight_node->destination));
-    strncpy(flight_node->departureCity, departureCity, sizeof(flight_node->departureCity));
+snprintf(flight_node->flight_number,
+         sizeof flight_node->flight_number,
+         "%s", flight_number);
+
+snprintf(flight_node->destination,
+         sizeof flight_node->destination,
+         "%s", destination);
+
+snprintf(flight_node->departureCity,
+         sizeof flight_node->departureCity,
+         "%s", departureCity);
 
     flight_node->price = price;
     flight_node->total_seats = total_seats;
@@ -33,18 +56,18 @@ Flight *newFlight(char *flight_number,  // 航班号
 
 // 枚举结构体 用来表示选择航班的查询条件
 enum FLIGHTINFO {
-    FLIGHT_NUMBER = 1,   // 航班号
+    FLIGHT_NUMBER_INFO = 1,   // 航班号
     FLIGHT_DEPARTURE,    // 出发地
     FLIGHT_DESTINATION,   // 目的地
     FLIGHT_PRICE,        // 票价
     FLIGHT_TIME,         // 时间
     FLIGHT_ALL,          // 全部
-} selected;
+};
 
 // 初始化航班系统
 FlightSystem *initFlightSystem() {
     DataTime default_time = {};
-    Flight *Head = newFlight("DEFAULT", "DEFAULT", "DEFAULT", 0.0, 0, default_time);  // 链表头节点
+    Flight *Head = newFlight("", "", "", 0.0, 0, default_time);  // 链表头节点
     INIT_LIST_HEAD(&Head->list);  // 初始化链表头节点
 
     FlightSystem *system = malloc(sizeof(FlightSystem));
@@ -182,6 +205,9 @@ Flight *findFlightByTime(FlightSystem *system, DataTime departure_time) {
 
 // 航班查询 ---> 汇总版本
 void displayFlightInfoUser(FlightSystem *system) {
+
+    int choice = 0;
+
     while(1) {
         // system("clear");
         printf("\n=====航班查询系统=====\n");
@@ -193,13 +219,17 @@ void displayFlightInfoUser(FlightSystem *system) {
         printf("6. 显示所有航班信息\n");
         printf("0. 返回主菜单\n");
         printf("请选择查询方式: ");
+        
+        if(scanf("%d", &choice) != 1) {
+            printf("输入无效, 返回上一级菜单。\n");
+            return;
+        }
+        getchar(); // 清除输入缓冲区中的换行符
 
-        scanf("%d", (int *)&selected);
-        getchar(); // 清除输入缓冲区的换行符
 
-        switch(selected) {
-            case FLIGHT_NUMBER: {
-                char flight_number[FLIGHT_NUMBER];
+        switch(choice) {
+            case FLIGHT_NUMBER_INFO: {
+                char flight_number[FLIGHT_NUMBER_CAP];
                 printf("请输入航班号: ");
                 scanf("%s", flight_number);
                 Flight *flight_node = findFlightByNumber(system, flight_number);
@@ -207,7 +237,7 @@ void displayFlightInfoUser(FlightSystem *system) {
                 break;
             }
             case FLIGHT_DEPARTURE: {
-                char departureCity[FLIGHT_DEPARTURE];
+                char departureCity[CITY_CAP];
                 printf("请输入出发地: ");
                 scanf("%s", departureCity);
                 Flight *flight_node = findFlightByDeparture(system, departureCity);
@@ -215,7 +245,7 @@ void displayFlightInfoUser(FlightSystem *system) {
                 break;
             }
             case FLIGHT_DESTINATION: {
-                char destination[FLIGHT_DESTINATION];
+                char destination[CITY_CAP];
                 printf("请输入目的地: ");
                 scanf("%s", destination);
                 Flight *flight_node = findFlightByDestination(system, destination);
@@ -252,7 +282,7 @@ void displayFlightInfoUser(FlightSystem *system) {
 // 航班预订 ---> 用户预订航班
 void user_flight_subscribe(FlightSystem *system) {
     // system("clear");
-    char flight_number[FLIGHT_NUMBER];
+    char flight_number[FLIGHT_NUMBER_CAP];
     while(1) {
         printf("请输入要预订的航班号 (输入 'exit' 退出菜单) : ");
         fgets(flight_number, sizeof(flight_number), stdin);
@@ -278,10 +308,47 @@ void user_flight_subscribe(FlightSystem *system) {
 
 
 // 用户取消预订航班
-void user_flight_cancel(FlightSystem *system) {}
+void user_flight_cancel(FlightSystem *system) {
+    char flight_number[FLIGHT_NUMBER_CAP];
+    while(1) {
+        printf("请输入要取消预订的航班号: (输入 'exit' 退出菜单) : ");
+        fgets(flight_number, sizeof(flight_number), stdin);
+        flight_number[strcspn(flight_number, "\n")] = 0;
+        if(strcmp(flight_number, "exit") == 0) {
+            break;
+        }
+        struct list_head *head = &(system->flights->list);
+        Flight *flight_node;
+        list_for_each_entry(flight_node, head, list) {
+            if(strcmp(flight_node->flight_number, flight_number) == 0) {
+                flight_node->remaining_seats++;
+                printf("取消预订成功! 已经取消航班号: %s, 剩余座位: %d\n", flight_node->flight_number, flight_node->remaining_seats);
+                break;
+            }
+        }
+    }
+}
 
-// 用户查看已预订航班
-void user_flight_view(FlightSystem *system) {}
+// 用户查看已预订航班 --- 可以查看所有已预订航班信息 -- 无需手动输入航班号 - 直接查找用户表检索预订航班
+void user_flight_view(FlightSystem *system) {
+    char flight_number[FLIGHT_NUMBER_CAP];
+    while(1) {
+        printf("请输入要查看的航班号: (输入 'exit' 退出菜单) : ");
+        fgets(flight_number, sizeof(flight_number), stdin);
+        flight_number[strcspn(flight_number, "\n")] = 0;
+        if(strcmp(flight_number, "exit") == 0) {
+            break;
+        }
+        struct list_head *head = &(system->flights->list);
+        Flight *flight_node;
+        list_for_each_entry(flight_node, head, list) {
+            if(strcmp(flight_node->flight_number, flight_number) == 0) {
+                displayFlight(flight_node);
+                break;
+            }
+        }
+    }
+}
 
 // 航班数据
 void moco_data(FlightSystem *system) {
