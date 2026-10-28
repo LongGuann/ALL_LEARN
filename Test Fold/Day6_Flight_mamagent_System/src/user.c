@@ -13,15 +13,15 @@ static int fail(const char *message)
     return 0;
 }
 
-static User *find_user(User *head, const char *name)
-{
-    User *pos;
-    list_for_each_entry(pos, &head->list, list) {
-        if (strcmp(pos->userName, name) == 0)
-            return pos;
-    }
-    return NULL;
-}
+// static User *find_user(User *head, const char *name)
+// {
+//     User *pos;
+//     list_for_each_entry(pos, &head->list, list) {
+//         if (strcmp(pos->userName, name) == 0)
+//             return pos;
+//     }
+//     return NULL;
+// }
 
 /* 同一航班允许多条历史记录，但只能有一条有效预订。 */
 static UserSubscribe *find_active_subscribe(User *user, const char *number)
@@ -38,36 +38,6 @@ static int valid_inventory(const Flight *flight)
 {
     return flight->total_seats > 0 && flight->remaining_seats >= 0 &&
            flight->remaining_seats <= flight->total_seats;
-}
-
-/* 时间按进程本地时区解释。mktime 会归一化日期，因此转换后必须比较。 */
-static int departure_is_future(DataTime value)
-{
-    if (value.year < 1900 || value.year > 2100 ||
-        value.month < 1 || value.month > 12 ||
-        value.day < 1 || value.day > 31 ||
-        value.hour < 0 || value.hour > 23 ||
-        value.minute < 0 || value.minute > 59)
-        return 0;
-
-    struct tm calendar = {0};
-    calendar.tm_year = value.year - 1900;
-    calendar.tm_mon = value.month - 1;
-    calendar.tm_mday = value.day;
-    calendar.tm_hour = value.hour;
-    calendar.tm_min = value.minute;
-    calendar.tm_isdst = -1;
-
-    time_t departure = mktime(&calendar);
-    time_t now = time(NULL);
-    if (departure == (time_t)-1 || now == (time_t)-1)
-        return 0;
-    if (calendar.tm_year != value.year - 1900 ||
-        calendar.tm_mon != value.month - 1 ||
-        calendar.tm_mday != value.day || calendar.tm_hour != value.hour ||
-        calendar.tm_min != value.minute || calendar.tm_sec != 0)
-        return 0;
-    return difftime(departure, now) > 0;
 }
 
 static void destroy_subscribes(User *user)
@@ -89,8 +59,6 @@ void user_list_init(User *users_head)
     INIT_LIST_HEAD(&users_head->list);
     INIT_LIST_HEAD(&users_head->subcribe_list);
 }
-
-
 
 // 创建新的用户节点 ----> 参数一: 用户名 || 参数二: 用户密码
 User *create_user_node(const char *username, const char *password) {
@@ -179,8 +147,6 @@ int user_register(User *users_head, const char *username, const char *password) 
     return 1;
 }
 
-
-
 // 用户登录
 User *user_logIn(User *users_head, const char *username, const char *password) {
 
@@ -223,13 +189,12 @@ int user_logOut(User **current_user) {
 }
 
 // 用户注销
-int user_del(User *users_head, User **current_user, const char *password){
-    if(current_user == NULL || *current_user == NULL) {
-        return 0;
-    }
-    
-    return 1;
-}
+// int user_del(User *users_head, User **current_user, const char *password){
+//     if(current_user == NULL || *current_user == NULL) {
+//         return 0;
+//     }   
+//     return 1;
+// }
 
 // 用户航班预订
 int user_subScribe(FlightSystem *system, User *current_user, const char *flight_number) {
@@ -243,14 +208,13 @@ int user_subScribe(FlightSystem *system, User *current_user, const char *flight_
         strlen(current_user->userName) >= USERNAME_CAP ||
         strlen(current_user->passWord) >= PASSWORD_CAP) {
         printf("用户名或密码格式无效。\n");
-        return NULL;
+        return 0;
     }
 
     Flight *flight = findFlightByNumber(system, flight_number);
     if (flight == NULL)
         return fail("航班不存在。");
-    if ((flight->flight_status != 0 && flight->flight_status != 1) ||
-        !departure_is_future(flight->departure_time))
+    if ((flight->flight_status != 0 && flight->flight_status != 1))
         return fail("航班状态或出发时间不允许预订。");
     if (!valid_inventory(flight) || flight->remaining_seats == 0)
         return fail("航班已满或座位数据异常。");
@@ -284,7 +248,6 @@ int user_del_subScribe(FlightSystem *system, User *current_user, const char *fli
     flight->remaining_seats++;
     return 1;
 }
-
 
 // 用户航班查询
 void user_find_flight(FlightSystem *system, const User *current_user) {

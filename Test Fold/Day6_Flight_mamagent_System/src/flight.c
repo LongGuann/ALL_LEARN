@@ -59,11 +59,14 @@ snprintf(flight_node->departureCity,
 FlightSystem *initFlightSystem() {
     DataTime default_time = {};
     Flight *Head = newFlight("", "", "", 0.0, 0, default_time);  // 链表头节点
+    if (Head == NULL)
+        return NULL;
     INIT_LIST_HEAD(&Head->list);  // 初始化链表头节点
 
     FlightSystem *system = malloc(sizeof(FlightSystem));
     if(system == NULL) {
         printf("initFlightSystem create is failed\n");
+        free(Head);
         return NULL;
     }
 
@@ -85,7 +88,7 @@ void displayFlightInfo(FlightSystem *system) {
     struct list_head *head = &system->flights->list;
     Flight *flight_node;
     list_for_each_entry(flight_node, head, list) {
-        printf("\n航班号: %s | 出发地: %s | 目的地: %s | 票价: %.2f | 剩余座位: %d | 总座位: %d | 航班状态: %d | 出发时间: %04d-%02d-%02d %02d:%02d\n",
+        printf("航班号: %s | 出发地: %s | 目的地: %s | 票价: %.2f | 剩余座位: %d | 总座位: %d | 航班状态: %d | 出发时间: %04d-%02d-%02d %02d:%02d\n\n",
                flight_node->flight_number,
                flight_node->departureCity,
                flight_node->destination,
@@ -125,7 +128,7 @@ void displayFlight(Flight *flight_node) {
         return;
     }
 
-    printf("\n航班号: %s | 出发地: %s | 目的地: %s | 票价: %.2f | 剩余座位: %d | 总座位: %d | 航班状态: %d | 出发时间: %04d-%02d-%02d %02d:%02d\n",
+    printf("航班号: %s | 出发地: %s | 目的地: %s | 票价: %.2f | 剩余座位: %d | 总座位: %d | 航班状态: %d | 出发时间: %04d-%02d-%02d %02d:%02d\n\n",
            flight_node->flight_number,
            flight_node->departureCity,
            flight_node->destination,
@@ -297,7 +300,6 @@ void user_flight_subscribe(FlightSystem *system) {
     }
 }
 
-
 // 用户取消预订航班
 void user_flight_cancel(FlightSystem *system) {
     char flight_number[FLIGHT_NUMBER_CAP];
@@ -343,17 +345,18 @@ void user_flight_view(FlightSystem *system) {
 
 // 航班数据
 void moco_data(FlightSystem *system) {
-    DataTime time1 = {2026, 10, 26, 10, 30};
+    DataTime time1 = {2026, 10, 29, 10, 30};
     Flight *flight1 = newFlight("CA123", "Beijing", "Shanghai", 500.0, 100, time1);
     list_add_tail(&flight1->list, &system->flights->list);
     system->flight_count++;
 
-    DataTime time2 = {2026, 10, 16, 14, 45};
+    DataTime time2 = {2026, 10, 30, 14, 45};
     Flight *flight2 = newFlight("MU456", "Guangzhou", "Shenzhen", 300.0, 80, time2);
     list_add_tail(&flight2->list, &system->flights->list);
     system->flight_count++;
 
-    DataTime time3 = {2026, 10, 17, 9, 15};
+    DataTime time3 = {2026, 10, 310
+        , 9, 15};
     Flight *flight3 = newFlight("CZ789", "Chengdu", "Xi'an", 400.0, 120, time3);
     list_add_tail(&flight3->list, &system->flights->list);
     system->flight_count++;

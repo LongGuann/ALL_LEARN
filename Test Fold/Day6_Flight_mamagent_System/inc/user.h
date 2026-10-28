@@ -3,6 +3,10 @@
 
 // 提供必要的用户头文件支持
 #include "common.h"
+#include "flight.h"
+
+/* 从 flight.h 进入 common.h 时，航班结构体可能尚未定义。 */
+typedef struct FlightSystem FlightSystem;
 
 typedef enum SubscribeStatus {
     SUB_BOOKED = 0,
@@ -40,7 +44,7 @@ User *user_logIn(User *users, const char *username, const char *password);
 // 用户推出登录
 int user_logOut(User **current_user);
 // 用户注销
-int user_del(User *users_head, User **current_user, const char *password);
+//int user_del(User *users_head, User **current_user, const char *password);
 // 用户预订票
 int user_subScribe(FlightSystem *system, User *current_user, const char *flight_number);
 // 用户取消预订
