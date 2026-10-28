@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include "kernel_list.h"
 #include "list_ext.h"
+#include "flight.h"
 
 #define FLIGHT_NUMBER_CAP 20
 #define CITY_CAP          64

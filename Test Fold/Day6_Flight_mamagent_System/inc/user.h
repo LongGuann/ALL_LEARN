@@ -4,6 +4,13 @@
 // 提供必要的用户头文件支持
 #include "common.h"
 
+typedef enum SubscribeStatus {
+    SUB_BOOKED = 0,
+    SUB_USED = 1,
+    SUB_CANCELLED = 2
+} SubscribeStatus;
+
+
 // 用户信息表
 typedef struct user
 {
@@ -22,17 +29,28 @@ typedef struct user_subscribe
     struct list_head list; // 链表关系指针 ----> 把用户信息和用户航班进行关联
 } UserSubscribe;
 
+/* users_head 是集合的头节点；current_user 是登录成功返回的实际用户。 */
+void user_list_init(User *users_head);
 User *create_user_node(const char *username, const char *password);
 UserSubscribe *create_subscribe(const char *flight_number);
 
 int user_register(User *users, const char *username, const char *password);
 User *user_logIn(User *users, const char *username, const char *password);
-int user_logOut(User *users, const char *username, const char *password);
-// 用户注销
-int user_del(User *users, const char *username, const char *password);
 
-int user_subScribe(User *users, const char *flight_number);
-int user_del_subScribe(User *users, const char *flight_number);
-int user_find_flight(User *users);
+// 用户推出登录
+int user_logOut(User **current_user);
+// 用户注销
+int user_del(User *users_head, User **current_user, const char *password);
+// 用户预订票
+int user_subScribe(FlightSystem *system, User *current_user, const char *flight_number);
+// 用户取消预订
+int user_del_subScribe(FlightSystem *system, User *current_user, const char *flight_number);
+void user_find_flight(FlightSystem *system, const User *current_user);
+
+/* 管理员改号、删除前检查，任何历史记录都算引用。无效参数返回 1。 */
+int user_flight_is_referenced(User *users_head, const char *flight_number);
+
+/* 仅供程序退出时调用：释放所有用户及订单，不处理仍将运行的航班库存。 */
+void user_list_destroy(User *users_head, User **current_user);
 
 #endif
