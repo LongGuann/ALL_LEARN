@@ -8,6 +8,14 @@
 *.dll
 *.dylib
 
+# 无扩展名的练习程序（匹配任意目录，不匹配 main.c、Test.c）
+main
+Test
+
+# 建议将其他名称的编译产物统一输出到这些目录
+build/
+bin/
+
 # 本地环境
 .agents/
 .aws/
