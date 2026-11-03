@@ -3,15 +3,33 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <error.h>
+#include <unistd.h>
+
+#define MAX_SIZE 100
 
 int main() {
     int fd = open("Test.txt", O_RDONLY);
-    if(fd == 1) {
-        printf("打开成功\n");
-        return 0;
-    } else {
+    if(fd == -1) {
         printf("打开失败\n");
-    }
+        return 1;
+    }else 
+    printf("打开成功\n");
 
-    return -1;
+    char buf[MAX_SIZE] = {0};
+    int n = read(fd, buf, sizeof(buf));
+
+    printf("%s\n", buf);
+    printf("%d\n", n);
+
+    fd = open("Test.txt", O_RDWR);
+    char buf_WR[MAX_SIZE] = "This world is so bad!";
+    n = write(fd, buf_WR, MAX_SIZE);
+    printf("%s\n", buf_WR);
+    printf("%d\n", n);
+
+
+    close(fd);
+
+
+    return 0;
 }
