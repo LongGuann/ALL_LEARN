@@ -52,5 +52,4 @@ void my_fun(int *x, int *y, int fd) {
         }
         break;
     }
-
 }
