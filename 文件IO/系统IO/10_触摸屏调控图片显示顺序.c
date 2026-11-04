@@ -54,6 +54,10 @@ int main() {
     // 处理图像数据
     write_img(buf_bmp, lcd_p);
 
+
+    while(1) {
+
+    }
     // 解除内存映射
     munmap(lcd_p, height * width * 4);
     
@@ -100,5 +104,64 @@ void my_fun(int *x, int *y, int fd) {
             printf("Y轴坐标为:%d \n", *y);
         }
         break;
+    }
+}
+
+// 判断触点的区域
+int if_fun_area(int fd) {
+    // 返回 left 触点为屏幕左边
+    // 返回right 触点为屏幕右边
+    int x = -1, y = -1; // 初始x轴和y轴的坐标为-1
+    struct input_event info;
+    while(1) {
+        read(fd, &info, sizeof(struct input_event));
+
+        // 判断事件类型 type
+        if(info.type == EV_ABS && info.code == ABS_X)  x = info.value;  // 检测到的x轴坐标
+        if(info.type == EV_ABS && info.code == ABS_Y)  y = info.value;  // 检测到的y轴坐标
+        if(info.type == EV_KEY && info.code == BTN_TOUCH && info.value == 0)  { // 打印触摸点坐标 1024 * 600
+            printf("X轴坐标为:%d ", x);
+            printf("Y轴坐标为:%d \n", y);
+        }
+        
+    }
+}
+
+// 一直等待，手指松开后才返回
+void wait_touch(int fd)
+{
+    struct input_event info;
+
+    while (1) {
+        read(fd, &info, sizeof(info));
+
+        if (info.type == EV_KEY &&
+            info.code == BTN_TOUCH &&
+            info.value == 0) {
+            return;
+        }
+    }
+}
+
+// 读取并显示一张图片
+void show_img(const char *name, int *lcd_p)
+{
+    static unsigned char buf[width * height * 3];
+
+    int fd = open(name, O_RDONLY);
+    lseek(fd, 138, SEEK_SET);
+    read(fd, buf, sizeof(buf));
+    close(fd);
+
+    // 沿用你原来的像素转换方式
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            int n = 3 * (y * width + x);
+
+            lcd_p[(height - 1 - y) * width + x] =
+                buf[n + 2] << 16 |
+                buf[n + 1] << 8  |
+                buf[n];
+        }
     }
 }
