@@ -17,55 +17,76 @@
 int open_img(const char * img);
 void write_img(unsigned char *buf_bmp, int *lcd_p);
 void my_fun(int *x, int *y, int fd);
+void wait_touch(int fd);
+void show_img(const char *name, int *lcd_p);
 
 int main() {
 
-    // 打开显示屏
-    int fd_lcd = open("/dev/fb0", O_RDWR);
-    if(fd_lcd == -1) {
-        perror("fd_lcd open failed");
-        return -1;
-    }
+    // // 打开显示屏
+    // int fd_lcd = open("/dev/fb0", O_RDWR);
+    // if(fd_lcd == -1) {
+    //     perror("fd_lcd open failed");
+    //     return -1;
+    // }
 
-    // 申请内存映射
-    int *lcd_p = mmap(NULL, 1024 * 600 * 4, PROT_READ | PROT_WRITE,
-                        MAP_SHARED, fd_lcd, 0);
-    if(lcd_p == MAP_FAILED) {
-        perror("mmap is failed\n");
-        return -1;
-    }
+    // // 申请内存映射
+    // int *lcd_p = mmap(NULL, 1024 * 600 * 4, PROT_READ | PROT_WRITE,
+    //                     MAP_SHARED, fd_lcd, 0);
+    // if(lcd_p == MAP_FAILED) {
+    //     perror("mmap is failed\n");
+    //     return -1;
+    // }
 
-    // 打开图片
-    int fd_bmp1 = open_img("./bmp/image1.bmp");
-    if(fd_bmp1 == -1) return -1;
+    // // 打开图片
+    // int fd_bmp1 = open_img("./bmp/image1.bmp");
+    // if(fd_bmp1 == -1) return -1;
 
-    int fd_bmp2 = open_img("./bmp/image2.bmp");
-    if(fd_bmp2 == -1) return -1;
+    // int fd_bmp2 = open_img("./bmp/image2.bmp");
+    // if(fd_bmp2 == -1) return -1;
 
-    // 偏移bmp文件头
-    lseek(fd_bmp1, 138, SEEK_SET);
+    // // 偏移bmp文件头
+    // lseek(fd_bmp1, 138, SEEK_SET);
 
-    // 创建位图缓冲区
-    unsigned char buf_bmp[height * width * 3] = {0};
+    // // 创建位图缓冲区
+    // unsigned char buf_bmp[height * width * 3] = {0};
 
-    // 读取像素信息
-    read(fd_bmp1, buf_bmp, sizeof(buf_bmp));
+    // // 读取像素信息
+    // read(fd_bmp1, buf_bmp, sizeof(buf_bmp));
 
-    // 处理图像数据
-    write_img(buf_bmp, lcd_p);
+    // // 处理图像数据
+    // write_img(buf_bmp, lcd_p);
 
 
-    while(1) {
+    // while(1) {
 
-    }
-    // 解除内存映射
-    munmap(lcd_p, height * width * 4);
+    // }
+    // // 解除内存映射
+    // munmap(lcd_p, height * width * 4);
     
-    // 关闭文件
-    close(fd_lcd);
-    close(fd_bmp1);
+    // // 关闭文件
+    // close(fd_lcd);
+    // close(fd_bmp1);
 
-    return 0;
+    // return 0;
+
+    int fd_lcd = open("/dev/fb0", O_RDWR);
+    int fd_touch = open("/dev/input/event6", O_RDONLY);
+
+    int *lcd_p = mmap(NULL, width * height * 4,
+                     PROT_READ | PROT_WRITE,
+                     MAP_SHARED, fd_lcd, 0);
+
+    while (1) {
+        show_img("./bmp/image1.bmp", lcd_p);
+        wait_touch(fd_touch);
+
+        show_img("./bmp/image2.bmp", lcd_p);
+        wait_touch(fd_touch);
+
+        show_img("./bmp/image3.bmp", lcd_p);
+        wait_touch(fd_touch);
+    }
+
 }
 
 // 打开图片文件
@@ -128,8 +149,7 @@ int if_fun_area(int fd) {
 }
 
 // 一直等待，手指松开后才返回
-void wait_touch(int fd)
-{
+void wait_touch(int fd) {
     struct input_event info;
 
     while (1) {
@@ -144,8 +164,7 @@ void wait_touch(int fd)
 }
 
 // 读取并显示一张图片
-void show_img(const char *name, int *lcd_p)
-{
+void show_img(const char *name, int *lcd_p) {
     static unsigned char buf[width * height * 3];
 
     int fd = open(name, O_RDONLY);

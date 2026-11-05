@@ -317,10 +317,10 @@ static void show_unsigned_wrap(void)
 {
     size_t zero = 0;
     printf("size_t 0 - 1 = %zu（不是 -1）\n", zero - 1);
-    printf("SIZE_MAX      = %zu\n", SIZE_MAX);
+    printf("SIZE_MAX      = %zu\n", SIZE);
 
-    size_t lo = SIZE_MAX / 2 + 1;
-    size_t hi = SIZE_MAX;
+    size_t lo = SIZE / 2 + 1;
+    size_t hi = SIZE;
     printf("(lo + hi) / 2 = %zu（溢出后算出的 mid 已经不对了）\n",
            (lo + hi) / 2);
     printf("lo + (hi - lo) / 2 = %zu（这样写不会溢出）\n",
@@ -330,7 +330,7 @@ static void show_unsigned_wrap(void)
     size_t bytes = count * sizeof(int);
     printf("5 * sizeof(int) = %zu\n", bytes);
     printf("SIZE_MAX / 2 * sizeof(int) = %zu（乘法也会回绕）\n",
-           (SIZE_MAX / 2) * sizeof(int));
+           (SIZE / 2) * sizeof(int));
     puts("所以扩容时不能只写 cap * 2，要先检查是否已经超过 SIZE_MAX / 2。");
 }
 

@@ -56,7 +56,7 @@ int vec_reserve(IntVector *v, size_t need)
     if (need <= v->cap) {
         return 0;
     }
-    if (need > SIZE_MAX / sizeof *v->data) {
+    if (need > SIZE / sizeof *v->data) {
         return -1;
     }
 
@@ -72,7 +72,7 @@ int vec_reserve(IntVector *v, size_t need)
 int vec_push(IntVector *v, int value)
 {
     if (v->len == v->cap) {
-        if (v->cap > SIZE_MAX / 2) {       /* 先检查，再翻倍 */
+        if (v->cap > SIZE / 2) {       /* 先检查，再翻倍 */
             return -1;
         }
         size_t new_cap = v->cap ? v->cap * 2 : VEC_MIN_CAP;
@@ -97,7 +97,7 @@ int vec_insert(IntVector *v, size_t idx, int value)
         return -1;
     }
     if (v->len == v->cap) {
-        if (v->cap > SIZE_MAX / 2) {
+        if (v->cap > SIZE / 2) {
             return -1;
         }
         size_t new_cap = v->cap ? v->cap * 2 : VEC_MIN_CAP;

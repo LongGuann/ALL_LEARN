@@ -99,7 +99,7 @@ static int heap_reserve(MinHeap *h, size_t need)
     if (need <= h->cap) {
         return 0;
     }
-    if (need > SIZE_MAX / sizeof *h->data) {
+    if (need > SIZE / sizeof *h->data) {
         return -1;
     }
     int *tmp = realloc(h->data, need * sizeof *tmp);
@@ -114,7 +114,7 @@ static int heap_reserve(MinHeap *h, size_t need)
 int heap_push(MinHeap *h, int value)
 {
     if (h->len == h->cap) {
-        if (h->cap > SIZE_MAX / 2) {
+        if (h->cap > SIZE / 2) {
             return -1;
         }
         size_t new_cap = h->cap ? h->cap * 2 : HEAP_MIN_CAP;
@@ -173,7 +173,7 @@ int heap_build(MinHeap *h, const int *arr, size_t n)
         h->cap = 0;
         return 0;
     }
-    if (!arr || n > SIZE_MAX / sizeof *arr) {
+    if (!arr || n > SIZE / sizeof *arr) {
         return -1;
     }
     int *p = malloc(n * sizeof *p);

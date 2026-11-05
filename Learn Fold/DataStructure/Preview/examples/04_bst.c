@@ -253,7 +253,7 @@ size_t bst_levelorder(const BST *t, int *out, size_t cap)
     if (!t->root || !out || cap == 0 || t->size == 0) {
         return 0;
     }
-    if (t->size > SIZE_MAX / sizeof(TreeNode *)) {
+    if (t->size > SIZE / sizeof(TreeNode *)) {
         return 0;
     }
     TreeNode **q = malloc(t->size * sizeof *q);

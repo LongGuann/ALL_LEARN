@@ -43,7 +43,7 @@ int graph_init(Graph *g, size_t n)
     if (n == 0) {
         return 0;
     }
-    if (n > SIZE_MAX / sizeof *g->adj) {
+    if (n > SIZE / sizeof *g->adj) {
         return -1;
     }
     Edge **adj = calloc(n, sizeof *adj);

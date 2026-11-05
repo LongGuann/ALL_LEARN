@@ -82,7 +82,7 @@ static int map_resize(HashMap *m, size_t new_n)
     if (new_n < INIT_BUCKETS || (new_n & (new_n - 1)) != 0) {
         return -1;                     /* 必须是 2 的幂 */
     }
-    if (new_n > SIZE_MAX / sizeof *m->buckets) {
+    if (new_n > SIZE / sizeof *m->buckets) {
         return -1;
     }
     HashNode **nb = calloc(new_n, sizeof *nb);
@@ -131,7 +131,7 @@ int map_put(HashMap *m, const char *key, int value)
 
     /* 装载因子超过 0.75 就扩容；失败也继续插入 */
     if (m->size >= m->nbuckets - m->nbuckets / 4) {
-        if (m->nbuckets <= SIZE_MAX / 2) {
+        if (m->nbuckets <= SIZE / 2) {
             if (map_resize(m, m->nbuckets * 2) == 0) {
                 idx = bucket_index(m, key);   /* 桶变了，下标要重算 */
             }
@@ -139,7 +139,7 @@ int map_put(HashMap *m, const char *key, int value)
     }
 
     size_t klen = strlen(key) + 1;
-    if (klen == 0 || klen > SIZE_MAX / sizeof(char)) {
+    if (klen == 0 || klen > SIZE / sizeof(char)) {
         return -1;
     }
     char *copy = malloc(klen);

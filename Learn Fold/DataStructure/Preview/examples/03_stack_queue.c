@@ -35,7 +35,7 @@ int stack_init(IntStack *s, size_t cap)
     s->data = NULL;
     s->cap = 0;
     s->top = 0;
-    if (cap == 0 || cap > SIZE_MAX / sizeof *s->data) {
+    if (cap == 0 || cap > SIZE / sizeof *s->data) {
         return -1;
     }
     int *p = malloc(cap * sizeof *p);
@@ -117,7 +117,7 @@ int queue_init(IntQueue *q, size_t cap)
     q->cap = 0;
     q->head = 0;
     q->count = 0;
-    if (cap == 0 || cap > SIZE_MAX / sizeof *q->data) {
+    if (cap == 0 || cap > SIZE / sizeof *q->data) {
         return -1;
     }
     int *p = calloc(cap, sizeof *p);   /* calloc：把数组清零，方便看环形轨迹 */

@@ -3,7 +3,7 @@
 #include <unistd.h>
 #include <string.h>
 
-#define SIZE_MAX 100
+#define SIZE 100
 
 int main() {
 
