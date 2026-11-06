@@ -13,5 +13,7 @@
 #include <sys/mman.h>
 #include </usr/include/linux/input.h>
 #include </usr/include/linux/input-event-codes.h>
+#include <time.h>
+#include <dirent.h>
 
 #endif
