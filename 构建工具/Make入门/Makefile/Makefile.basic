@@ -1,0 +1,17 @@
+# 基础版本：每个生成文件都写一条明确规则。
+hello: main.o add.o
+	gcc main.o add.o -o hello
+
+main.o: main.c add.h
+	gcc -Wall -Wextra -g -c main.c -o main.o
+
+add.o: add.c add.h
+	gcc -Wall -Wextra -g -c add.c -o add.o
+
+.PHONY: run clean
+
+run: hello
+	./hello
+
+clean:
+	rm -f main.o add.o hello

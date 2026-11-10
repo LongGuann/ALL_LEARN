@@ -1,0 +1,4 @@
+/build*/
+/.deps/
+/third_party/
+/源码包/*.zip

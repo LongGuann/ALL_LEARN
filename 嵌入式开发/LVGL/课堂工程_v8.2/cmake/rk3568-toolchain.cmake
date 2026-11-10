@@ -1,0 +1,16 @@
+# Set these variables to values from the board vendor's Linux SDK before use.
+foreach(required RK3568_CC RK3568_SYSROOT RK3568_ARCH)
+    if("$ENV{${required}}" STREQUAL "")
+        message(FATAL_ERROR "Set ${required} using the actual board SDK first")
+    endif()
+endforeach()
+
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR "$ENV{RK3568_ARCH}")
+set(CMAKE_C_COMPILER "$ENV{RK3568_CC}")
+set(CMAKE_SYSROOT "$ENV{RK3568_SYSROOT}")
+set(CMAKE_FIND_ROOT_PATH "${CMAKE_SYSROOT}")
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)

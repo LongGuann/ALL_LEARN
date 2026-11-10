@@ -1,0 +1,39 @@
+{
+  "downloaded_on": "2026-11-10",
+  "note": "Official release/v8.2 branch snapshots; may differ from teacher ZIP revision.",
+  "sources": [
+    {
+      "name": "lvgl",
+      "repository": "lvgl/lvgl",
+      "branch": "release/v8.2",
+      "commit": "fc98bf7f3cceb5b08a176520c0699b391628fe47",
+      "archive": "源码包/lvgl-release-v8.2.zip",
+      "size_bytes": 25466770,
+      "sha256": "817480062528b27d6f135fbc248f5a8dc4d4ec5e9da42f493fc9acc00e9080c9",
+      "download_url": "https://api.github.com/repos/lvgl/lvgl/zipball/fc98bf7f3cceb5b08a176520c0699b391628fe47",
+      "resolved_url": "https://codeload.github.com/lvgl/lvgl/legacy.zip/fc98bf7f3cceb5b08a176520c0699b391628fe47"
+    },
+    {
+      "name": "lv_drivers",
+      "repository": "lvgl/lv_drivers",
+      "branch": "release/v8.2",
+      "commit": "49c4b178494625efefb07891d1c8b9c13914edff",
+      "archive": "源码包/lv_drivers-release-v8.2.zip",
+      "size_bytes": 131042,
+      "sha256": "5ddc3a2a643cf2eb4abe0f939c7dd54dfbe8a17fb9521bda933e41d28990890d",
+      "download_url": "https://api.github.com/repos/lvgl/lv_drivers/zipball/49c4b178494625efefb07891d1c8b9c13914edff",
+      "resolved_url": "https://codeload.github.com/lvgl/lv_drivers/legacy.zip/49c4b178494625efefb07891d1c8b9c13914edff"
+    },
+    {
+      "name": "lv_port_linux_frame_buffer",
+      "repository": "lvgl/lv_port_linux_frame_buffer",
+      "branch": "release/v8.2",
+      "commit": "23d0db627894ec15743bb5eb7126d55404c5aa86",
+      "archive": "源码包/lv_port_linux_frame_buffer-release-v8.2.zip",
+      "size_bytes": 27367,
+      "sha256": "202ee7156ac66d3477fe9f2e84e18ff0e978a3b0c94c378651266d30457bb87d",
+      "download_url": "https://api.github.com/repos/lvgl/lv_port_linux_frame_buffer/zipball/23d0db627894ec15743bb5eb7126d55404c5aa86",
+      "resolved_url": "https://codeload.github.com/lvgl/lv_port_linux/legacy.zip/23d0db627894ec15743bb5eb7126d55404c5aa86"
+    }
+  ]
+}
