@@ -7,6 +7,7 @@
  *      INCLUDES
  *********************/
 #include "lv_style.h"
+#include "lv_conf.h"
 #include "../misc/lv_mem.h"
 
 /*********************

@@ -1,0 +1,10 @@
+{
+  "folders": [{ "path": "." }],
+  "settings": {
+    "files.associations": { "lv_conf.h": "c" },
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/desktop-starter/compile_commands.json",
+    "C_Cpp.default.cStandard": "c99",
+    "files.exclude": { "**/build": true },
+    "search.exclude": { "**/build": true, "**/bin": true }
+  }
+}

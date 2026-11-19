@@ -1,0 +1,9 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: ${WORKSPACE}/build/headless-starter
+[0/2] Re-checking globbed directories...
+[1/5] Building C object CMakeFiles/lvgl_demo.dir/app/components/status_card.c.o
+[2/5] Building C object CMakeFiles/lvgl_demo.dir/app/ui/app_ui.c.o
+[3/5] Building C object CMakeFiles/lvgl_demo.dir/app/main.c.o
+[4/5] Linking C executable lvgl_demo
+Built: ${WORKSPACE}/bin/headless-starter/lvgl_demo

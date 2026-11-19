@@ -1,0 +1,12 @@
+{
+  "CMakeLists.txt": "d4a360ebdc270fb35508f757f27e3bd88ba9acbd804931ac608a0cc8f19bfcaf",
+  "config/lv_conf.h": "6017d53278ac610c1d995c26167c3030ccd563e89aea951e8227453e1563dfea",
+  "app/main.c": "6cf086f58d04e10fd022cbc3537d6a7407756f5d993e24add1452ff71850c0d4",
+  "app/port/app_port.c": "f910720bf0d4299fc8e23857fd0e38dea86be03def922067326058a69d19d039",
+  "app/ui/app_ui.c": "5aaa0d74598a3672c9498cc8a345cc100bff441ded2f335f80b5d3cbce737e5d",
+  "app/components/status_card.c": "c3f259a86497a3d47b38c77e93fa5f94a3527842579590d2d81717b913d81f9b",
+  "scripts/build.sh": "6cdf6c502532074833eaab7f4d6d6aa606bd41eaab00e4804461abc1fed68a40",
+  "scripts/run.sh": "fdb3daac90f4e188e702333a1b922d3c31935d3ad973d8ad02b0f158b66f321e",
+  "scripts/check.sh": "ca027ea3d66b716a6c0d85804b7db427abfe70ce60214111d5a566168dfd87a2",
+  "LVGL9.6工作区使用说明.md": "72c452971b94f6e6cb340db5d0853619d011b0527dff0af52b6364079c625791"
+}

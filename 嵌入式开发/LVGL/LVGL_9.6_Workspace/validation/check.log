@@ -1,0 +1,17 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: ${WORKSPACE}/build/headless-starter
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+Built: ${WORKSPACE}/bin/headless-starter/lvgl_demo
+Test project ${WORKSPACE}/build/headless-starter
+    Start 1: starter_interactions
+1/1 Test #1: starter_interactions .............   Passed    0.13 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.13 sec
+LVGL 9.6.0 | headless renderer | 1024x600
+PASS: counter, slider, switch and reset
+Rendered frames: 1
+Render: ${WORKSPACE}/validation/starter.ppm

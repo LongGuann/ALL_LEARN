@@ -1,0 +1,10 @@
+/build/
+/bin/
+/compile_commands.json
+*.o
+*.a
+*.core
+core
+/validation/*.ppm
+/validation/*.png
+/.vscode/ipch/

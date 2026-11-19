@@ -1,0 +1,32 @@
+{
+  "日期": "2026-11-12",
+  "LVGL版本": "9.6.0",
+  "验证环境": "Linux x86_64；系统 gcc/CMake/Ninja；aarch64-linux-gnu-gcc",
+  "结果": {
+    "桌面X11构建": "通过，无编译警告",
+    "桌面X11运行": "通过；1024x600 窗口启动；1200ms 后退出，返回码 0",
+    "headless构建": "通过，无编译警告",
+    "交互自检": "通过；计数、滑块联动、开关禁用、重置；CTest 1/1",
+    "渲染": "通过；1024x600 PPM/PNG 已目视检查；另验证 800x480 运行",
+    "ARM64构建": "通过，无编译警告；ELF aarch64、静态链接",
+    "脚本语法": "通过；bash -n",
+    "参数处理": "通过；帮助返回0，非法宽度、时长和未知参数返回2",
+    "SquareLine未导出提示": "通过；缺少 ui.c/ui.h 时给出明确配置错误",
+    "实际SquareLine导出工程": "尚未创建；目录与构建接口已准备",
+    "RK3568实机显示和触摸": "未验证，需要目标板和实际设备路径"
+  },
+  "ARM64产物": "ELF 64-bit LSB executable, ARM aarch64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=4213f51a23e16663c2af044c34972da9e03bc19d, for GNU/Linux 3.7.0, not stripped",
+  "说明": "分发时不复制原准备目录的 build 缓存；首次构建会在最终工作区自动生成。",
+  "默认触摸更新": {
+    "日期": "2026-11-12",
+    "默认输入设备": "/dev/input/event6",
+    "环境变量覆盖": "LVGL_EVDEV=/dev/input/eventN",
+    "临时禁用": "LVGL_EVDEV=",
+    "验证": {
+      "desktop-squareline": "构建通过",
+      "rk3568-squareline": "构建通过",
+      "rk3568-starter": "构建通过"
+    },
+    "实机触摸": "本次未进行实机触摸验证"
+  }
+}
