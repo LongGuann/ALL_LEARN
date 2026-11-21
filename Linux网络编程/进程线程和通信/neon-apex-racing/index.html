@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="APEX DRIFT — 基于 Google 开源 Modern Web Guidance 现代网页开发规范打造的伪 3D 极速网页赛车游戏。">
+  <title>APEX DRIFT | 现代 Web 极速赛车</title>
+  <style>
+    /* Critical above-the-fold styles inlined for instant First Paint */
+    @layer reset, tokens, base, layout, components, overlays, utilities;
+    @layer base {
+      html {
+        color-scheme: dark light;
+        background-color: #0b0e17;
+        color: #f1f5f9;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+      }
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <a href="#race-heading" class="skip-link visually-hidden">跳转到赛车赛道</a>
+
+  <header class="site-header">
+    <div class="brand-group">
+      <svg class="brand-mark" aria-hidden="true" viewBox="0 0 36 36" width="36" height="36">
+        <rect x="2" y="2" width="32" height="32" rx="9" fill="currentColor" opacity="0.16" />
+        <path d="M8 25L15 11H22L28 25H23.2L21.9 21.6H14.5L12.8 25H8ZM16.3 18H20.6L18.7 13.4L16.3 18Z" fill="currentColor" />
+      </svg>
+      <div>
+        <h1 id="race-heading" tabindex="-1">APEX DRIFT</h1>
+        <p class="brand-subtitle">Google Modern Web Guidance 示范赛车</p>
+      </div>
+    </div>
+
+    <nav aria-label="赛车快捷控制" class="header-actions">
+      <button
+        type="button"
+        id="btn-pause"
+        class="action-btn"
+        disabled
+      >
+        暂停
+      </button>
+
+      <button
+        type="button"
+        id="btn-mute"
+        class="action-btn"
+        aria-pressed="false"
+      >
+        音效：开
+      </button>
+
+      <button
+        type="button"
+        id="btn-controls"
+        class="action-btn"
+        commandfor="controls-popover"
+        command="toggle-popover"
+      >
+        按键说明
+      </button>
+
+      <button
+        type="button"
+        id="btn-settings"
+        class="action-btn primary"
+        commandfor="settings-dialog"
+        command="show-modal"
+      >
+        赛道与设置
+      </button>
+    </nav>
+  </header>
+
+  <!-- Declarative Popover for quick controls reference (non-modal) -->
+  <section
+    id="controls-popover"
+    popover="auto"
+    class="controls-popover"
+    aria-labelledby="controls-popover-title"
+  >
+    <div class="popover-header">
+      <h2 id="controls-popover-title">操控指南</h2>
+      <button
+        type="button"
+        class="icon-close-btn"
+        commandfor="controls-popover"
+        command="hide-popover"
+        aria-label="关闭按键说明"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <dl class="key-list">
+      <div>
+        <dt><kbd>W</kbd> / <kbd>↑</kbd></dt>
+        <dd>加速冲刺</dd>
+      </div>
+      <div>
+        <dt><kbd>S</kbd> / <kbd>↓</kbd></dt>
+        <dd>刹车 / 减速入弯</dd>
+      </div>
+      <div>
+        <dt><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd></dt>
+        <dd>左右转向（急弯高速自动漂移充能）</dd>
+      </div>
+      <div>
+        <dt><kbd>Space</kbd> / <kbd>Shift</kbd></dt>
+        <dd>氮气加速（需氮气能量 ≥ 20%）</dd>
+      </div>
+      <div>
+        <dt><kbd>P</kbd> / <kbd>Esc</kbd></dt>
+        <dd>暂停或继续比赛</dd>
+      </div>
+      <div>
+        <dt><kbd>R</kbd></dt>
+        <dd>快速重开本局</dd>
+      </div>
+    </dl>
+    <p class="popover-tip">支持桌面键盘、触屏虚拟按键以及标准 Gamepad 游戏手柄。</p>
+  </section>
+
+  <main class="race-layout">
+    <!-- Live HUD Telemetry Bar -->
+    <section class="hud-bar" aria-label="实时赛况仪表盘">
+      <div class="hud-card hud-speed" id="hud-speed-card" style="--speed-ratio: 0;">
+        <span class="hud-label">时速</span>
+        <p class="hud-value"><output id="hud-speed">0</output> <span class="hud-unit">km/h</span></p>
+        <div class="meter-track" aria-hidden="true"><div class="meter-fill speed-fill"></div></div>
+      </div>
+
+      <div class="hud-card" id="hud-nitro-card" style="--nitro-ratio: 0.6;">
+        <span class="hud-label">氮气</span>
+        <p class="hud-value"><output id="hud-nitro">60</output><span class="hud-unit">%</span></p>
+        <div class="meter-track" aria-hidden="true"><div class="meter-fill nitro-fill"></div></div>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">圈数 / 排名</span>
+        <p class="hud-value">
+          <output id="hud-lap">1 / 3</output>
+          <span class="hud-divider" aria-hidden="true">·</span>
+          <output id="hud-rank">P8 / 8</output>
+        </p>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">当前用时</span>
+        <p class="hud-value hud-mono"><output id="hud-time">00:00.00</output></p>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">漂移积分</span>
+        <p class="hud-value hud-mono"><output id="hud-score">0</output></p>
+      </div>
+    </section>
+
+    <!-- Primary Game Viewport Container -->
+    <section class="stage-wrapper" id="race-stage" aria-label="赛车视口">
+      <canvas
+        id="game-canvas"
+        width="1280"
+        height="720"
+        aria-label="APEX DRIFT 伪 3D 赛车赛道画面"
+      >
+        您的浏览器不支持 HTML5 Canvas，请使用现代浏览器运行本赛车游戏。
+      </canvas>
+
+      <!-- Start Title Overlay (interactive start screen before race begins) -->
+      <div id="start-overlay" class="stage-overlay">
+        <div class="overlay-card">
+          <p class="track-badge" id="start-track-badge">赛道 1 · 霓虹海岸</p>
+          <h2 class="overlay-title">准备发车</h2>
+          <p class="overlay-desc" id="start-track-desc">
+            沿海岸高速狂飙，利用弯道漂移积攒氮气，超越 7 名 AI 车手冲过终点线！
+          </p>
+
+          <fieldset class="quick-track-picker">
+            <legend>选择赛道</legend>
+            <div class="track-radio-grid" id="quick-track-radios">
+              <label class="track-option">
+                <input type="radio" name="quick-track" value="neon-coast" checked>
+                <span class="track-option-name">霓虹海岸</span>
+                <span class="track-option-meta">中等弯道 · 夜景</span>
+              </label>
+              <label class="track-option">
+                <input type="radio" name="quick-track" value="sunset-canyon">
+                <span class="track-option-name">落日峡谷</span>
+                <span class="track-option-meta">连续起伏 · 黄昏</span>
+              </label>
+              <label class="track-option">
+                <input type="radio" name="quick-track" value="alpine-apex">
+                <span class="track-option-name">极光山道</span>
+                <span class="track-option-meta">高速发卡弯 · 极夜</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="overlay-actions">
+            <button type="button" id="btn-start-race" class="action-btn primary large">
+              立即发车
+            </button>
+            <button
+              type="button"
+              class="action-btn large"
+              commandfor="settings-dialog"
+              command="show-modal"
+            >
+              车辆与难度设置
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Countdown / Drift Status Banner (non-blocking visual indicator) -->
+      <p id="stage-banner" class="stage-banner" aria-hidden="true"></p>
+    </section>
+
+    <!-- Touch / Pointer Controls (auto-shown on coarse pointers or narrow screens) -->
+    <section class="touch-controls" aria-label="触屏驾驶控制">
+      <div class="touch-cluster">
+        <button type="button" class="touch-btn" data-control="left" aria-label="向左转向">◀</button>
+        <button type="button" class="touch-btn" data-control="right" aria-label="向右转向">▶</button>
+      </div>
+      <div class="touch-cluster">
+        <button type="button" class="touch-btn nitro-btn" data-control="nitro" aria-label="氮气加速">氮气</button>
+        <button type="button" class="touch-btn brake-btn" data-control="brake" aria-label="刹车">刹车</button>
+        <button type="button" class="touch-btn gas-btn" data-control="accelerate" aria-label="油门加速">油门</button>
+      </div>
+    </section>
+
+    <!-- Off-screen / Below-the-fold Records & Technical Highlights (uses content-visibility: auto) -->
+    <section class="records-section" id="records-section" aria-labelledby="records-heading">
+      <h2 id="records-heading">赛道纪录与技术规范</h2>
+      <div class="records-grid">
+        <div class="record-panel">
+          <h3>个人最佳圈速榜</h3>
+          <table class="records-table">
+            <caption>各赛道历史最快完赛成绩（本地自动保存）</caption>
+            <thead>
+              <tr>
+                <th scope="col">赛道</th>
+                <th scope="col">最佳总用时</th>
+                <th scope="col">最高排名</th>
+                <th scope="col">最高漂移分</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody">
+              <tr>
+                <th scope="row">霓虹海岸</th>
+                <td>--:--.--</td>
+                <td>--</td>
+                <td>0</td>
+              </tr>
+              <tr>
+                <th scope="row">落日峡谷</th>
+                <td>--:--.--</td>
+                <td>--</td>
+                <td>0</td>
+              </tr>
+              <tr>
+                <th scope="row">极光山道</th>
+                <td>--:--.--</td>
+                <td>--</td>
+                <td>0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="record-panel">
+          <h3>遵循的 Google Modern Web Guidance 规范</h3>
+          <details name="guidance-notes" open>
+            <summary>原生顶层弹窗与无 JS 触发（Dialog / Popover / Invoker）</summary>
+            <p>
+              设置、暂停与完赛结算全部采用原生 <code>&lt;dialog&gt;</code>（搭配 <code>showModal()</code>、<code>closedby="any"</code>、<code>&lt;form method="dialog"&gt;</code> 与 <code>overscroll-behavior: contain</code>），按键指南采用原生 <code>popover="auto"</code> 与声明式 <code>commandfor</code>/<code>command</code> 属性，并提供规范要求的特性检测降级方案。
+            </p>
+          </details>
+          <details name="guidance-notes">
+            <summary>现代 CSS 架构与顶层过渡动画</summary>
+            <p>
+              使用 <code>@layer</code> 明确级联层级，零全局 <code>*</code> 重置；通过 <code>@starting-style</code>、<code>overlay</code> 与独立的 <code>transition-behavior: allow-discrete</code> 实现原生弹窗进出场过渡，结合 <code>color-mix(in oklab, ...)</code>、逻辑属性、<code>dvh</code> 与 <code>@container</code> 容器查询适配各类设备。
+            </p>
+          </details>
+          <details name="guidance-notes">
+            <summary>无障碍访问与智能后台节能</summary>
+            <p>
+              完整支持键盘操控、<code>:focus-visible</code> 高对比度焦点环、<code>prefers-reduced-motion</code>（同步关闭画面抖动与闪烁，严格低于 WCAG 2.3.1 闪光阈值）、<code>forced-colors</code> 高对比度模式与屏幕阅读器实时播报；并通过 <code>content-visibility: auto</code> 与 <code>contentvisibilityautostatechange</code> / <code>visibilitychange</code> 在页面不可见时自动暂停渲染循环。
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>APEX DRIFT · 纯原生 HTML5 / 现代 CSS / ES Modules 构建 · 零第三方运行时依赖</p>
+  </footer>
+
+  <!-- Screen Reader Live Announcements -->
+  <p id="sr-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+
+  <!-- Modal 1: Settings & Garage Dialog (light-dismissable via closedby="any") -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="dialog-header">
+      <h2 id="settings-dialog-title">赛道与车辆设置</h2>
+      <button
+        type="button"
+        class="icon-close-btn"
+        commandfor="settings-dialog"
+        command="close"
+        aria-label="关闭设置窗口"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+
+    <form method="dialog" id="settings-form" class="settings-form">
+      <div class="form-field">
+        <label for="setting-track">选择赛道</label>
+        <select id="setting-track" name="track">
+          <option value="neon-coast">霓虹海岸（夜景高速）</option>
+          <option value="sunset-canyon">落日峡谷（起伏山谷）</option>
+          <option value="alpine-apex">极光山道（技术发卡弯）</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="setting-difficulty">AI 难度</label>
+        <select id="setting-difficulty" name="difficulty">
+          <option value="rookie">新手（适合轻松体验）</option>
+          <option value="pro" selected>专业（均衡竞速）</option>
+          <option value="apex">巅峰（极限对抗）</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="setting-car-color">赛车涂装</label>
+        <select id="setting-car-color" name="carColor">
+          <option value="crimson">炽焰红（Apex Red）</option>
+          <option value="cyan">电光青（Volt Cyan）</option>
+          <option value="gold">流光金（Solar Gold）</option>
+          <option value="violet">星云紫（Hyper Violet）</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="setting-laps">比赛圈数：<output id="setting-laps-out" for="setting-laps">3</output> 圈</label>
+        <input id="setting-laps" name="laps" type="range" min="1" max="5" step="1" value="3">
+      </div>
+
+      <div class="form-field">
+        <label for="setting-volume">引擎音量：<output id="setting-volume-out" for="setting-volume">55%</output></label>
+        <input id="setting-volume" name="volume" type="range" min="0" max="100" step="5" value="55">
+      </div>
+
+      <div class="form-checkbox">
+        <input id="setting-reduced-fx" name="reducedFx" type="checkbox">
+        <label for="setting-reduced-fx">减弱动态特效（关闭镜头震动与速度线）</label>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="action-btn">取消</button>
+        <button type="submit" value="apply" class="action-btn primary" autofocus>应用并保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 2: Pause Dialog -->
+  <dialog id="pause-dialog" aria-labelledby="pause-dialog-title">
+    <div class="dialog-header">
+      <h2 id="pause-dialog-title">比赛已暂停</h2>
+    </div>
+    <p class="dialog-lead">随时可继续比赛，或重新挑战本赛道。</p>
+    <form method="dialog" class="dialog-actions stacked">
+      <button type="submit" value="resume" class="action-btn primary large" autofocus>继续比赛</button>
+      <button type="submit" value="restart" class="action-btn large">重新发车</button>
+      <button type="submit" value="menu" class="action-btn large">返回发车界面</button>
+    </form>
+  </dialog>
+
+  <!-- Modal 3: Race Finish / Results Dialog -->
+  <dialog id="finish-dialog" aria-labelledby="finish-dialog-title">
+    <div class="dialog-header">
+      <h2 id="finish-dialog-title">冲线完赛！</h2>
+    </div>
+    <p id="finish-subtitle" class="dialog-lead"></p>
+    <dl class="finish-stats">
+      <div>
+        <dt>最终排名</dt>
+        <dd id="finish-rank">P1 / 8</dd>
+      </div>
+      <div>
+        <dt>总用时</dt>
+        <dd id="finish-time" class="hud-mono">00:00.00</dd>
+      </div>
+      <div>
+        <dt>最快单圈</dt>
+        <dd id="finish-best-lap" class="hud-mono">00:00.00</dd>
+      </div>
+      <div>
+        <dt>漂移积分</dt>
+        <dd id="finish-score" class="hud-mono">0</dd>
+      </div>
+    </dl>
+    <p id="finish-record-badge" class="record-badge" hidden>刷新本赛道历史最佳纪录！</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="menu" class="action-btn">更换赛道</button>
+      <button type="submit" value="restart" class="action-btn primary" autofocus>再来一局</button>
+    </form>
+  </dialog>
+</body>
+</html>
