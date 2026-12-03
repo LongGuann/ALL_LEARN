@@ -1,0 +1,9 @@
+{
+    "name": "Ling",
+    "age": 14,
+    "address": {
+        "country": "NanJing",
+        "zipcode": 2    
+    },
+    "skills": ["C", "JAVA", "Python"]
+}
