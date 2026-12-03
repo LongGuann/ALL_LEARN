@@ -25,6 +25,19 @@ void print(void) {
         cout << x << '\n';
 }
 
+/*
+ *  或许可以简化为:
+ *      namespace hype_server::logger{
+ *
+ *      }
+ *
+ *      namespace hype_server::connfiger{
+ *
+ *      }
+ *
+ *      实际上等价于下面的hype_server
+ * */
+
 namespace hype_server {
     namespace variable {
         int port = 8888;

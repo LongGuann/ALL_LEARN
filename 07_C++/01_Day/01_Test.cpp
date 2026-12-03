@@ -23,9 +23,19 @@ namespace Log {
    string file_path = "";
    string content = "";
 }
+
+void increment() {
+    int v[] = {0,1,2,3,4,5,6,7,8,9};
+
+    for(auto& x : v) 
+        ++x;
+
+    for(auto k : v) {
+        cout << v[k] << endl;
+    }
+}
 int main(void) {
-    cout << Net_Server::ip << endl;
-    cout << 19 << endl; 
-    
+   
+    increment();
     return 0;
 }
