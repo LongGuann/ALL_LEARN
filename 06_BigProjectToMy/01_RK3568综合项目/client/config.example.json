@@ -1,0 +1,16 @@
+{
+  "server_ip": "127.0.0.1",
+  "server_port": 8888,
+  "udp_port": 9001,
+  "weather": {
+    "city": "北京",
+    "latitude": 39.9042,
+    "longitude": 116.4074
+  },
+  "ai": {
+    "api_url": "https://api.deepseek.com/chat/completions",
+    "api_key": "YOUR_API_KEY_HERE",
+    "model": "deepseek-chat",
+    "system_prompt": "你是运行在 RK3568 嵌入式 Linux 终端上的智能桌面助手，请用简洁友好的中文回答问题。"
+  }
+}

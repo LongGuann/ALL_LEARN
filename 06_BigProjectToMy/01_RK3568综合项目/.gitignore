@@ -1,0 +1,32 @@
+# 构建产物
+build/
+build_asan/
+build_rk3568/
+build_sl/
+build_rk3568_sl/
+
+# 敏感配置（含 API Key，严禁入库！）
+client/config.json
+
+# 运行时日志与本地持久化数据
+*.log
+*.dat
+data/
+logs/
+
+.cache
+
+# 第三方源码与视频资源（大体积/可独立获取）
+third_party/lvgl/
+video/
+assets/video/
+*.mp4
+*.avi
+*.mkv
+*.mov
+
+# 编辑器临时文件
+*.swp
+*.swo
+.vscode/
+compile_commands.json
