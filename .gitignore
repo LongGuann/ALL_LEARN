@@ -17,6 +17,21 @@ Test
 build/
 bin/
 
+# 第三方大体积源码与视频资源
+lvgl/
+video/
+*.mp4
+*.avi
+*.mkv
+*.mov
+
+# 编辑器临时文件与运行日志
+*.swp
+*.swo
+*.swn
+*~
+*.log
+
 # 本地环境
 .agents/
 .aws/
