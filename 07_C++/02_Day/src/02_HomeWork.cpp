@@ -1,9 +1,12 @@
+#include <asm-generic/socket.h>
+#include <climits>
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <ostream>
 #include <string>
 #include <cstring>
+#include <strstream>
 #include <sys/types.h>
 #include <unistd.h>
 #include <sys/socket.h>
@@ -130,31 +133,120 @@ class TcpListener {
         int m_backlog = 128;
     public:
         bool init(uint16_t port = 8080, const std::string& ip = "0.0.0.0", int backlog = 128) {
+            if(ip.empty()) {
+                m_err_msg = "init failed: ip is empty";
+                return false;
+            }
+            if(backlog < 0) {
+                m_err_msg = "init failed: invalid backlog";
+                return false;
+            }
             m_addr.set_port(port);
             m_addr.set_ip(ip);
+            m_backlog = backlog;
+            m_err_msg.clear();
             return true;
         }
+        // 启动监听, 创建套接字, 绑定, --> 监听, 失败返回并报错
         bool start() {
+            if(m_listen_fd >= 0) {
+                stop();     // 防止重复启动泄漏fd
+            }
 
+            // 创建套接字
+            m_listen_fd = ::socket(AF_INET, SOCK_STREAM, 0);
+            if(m_listen_fd < 0) {
+                m_err_msg = std::string("socket failed: ") + std::strerror(errno);
+                return false;
+            }
+            
+            // 端口复用
+            int opt = 1;
+            ::setsockopt(m_listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+
+            // 绑定地址和端口
+            sockaddr_in addr;
+            addr.sin_family = AF_INET;
+            addr.sin_port = htons(m_addr.get_port());
+            if(::inet_pton(AF_INET, m_addr.get_ip().c_str(), &addr.sin_addr) <= 0) {
+                m_err_msg = "bind failed: invalid ip " + m_addr.get_ip();
+                stop();
+                return false;
+            }
+            if(::bind(m_listen_fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
+                m_err_msg = std::string("bind failed: ") + std::strerror(errno);
+                stop();
+                return false;
+            }
+
+            // 监听
+            if(::listen(m_listen_fd, m_backlog) < 0) {
+                m_err_msg = std::string("listen failed: ") + std::strerror(errno);
+                stop();
+                return false;
+            }
+            m_err_msg.clear();
+            return true;
         }
+
+        // 接受新连接
         int accept_client(TcpAddress& client_addr) {
+            if(m_listen_fd < 0) {
+                m_err_msg = "accept failed: listener not started";
+                return -1;
+            }
+            sockaddr_in peer;
+            socklen_t peer_len = sizeof(peer);
+            int client_fd = ::accept(m_listen_fd, reinterpret_cast<sockaddr*>(&peer), &peer_len);
+            if(client_fd < 0) {
+                m_err_msg = std::string("accept failed: ") + std::strerror(errno);
+                return -1;
+            }
 
+            char ip_buf[INET_ADDRSTRLEN] = {0};
+            ::inet_ntop(AF_INET, &peer.sin_addr, ip_buf, sizeof(ip_buf));
+            client_addr.set_ip(ip_buf);
+            client_addr.set_port(ntohs(peer.sin_port));
+            return client_fd;
         }
+
+        // 发送响应
         ssize_t send_to_client(int client_fd, const char* resp) {
-
+            if(client_fd < 0 || resp == nullptr) {
+                m_err_msg = "send_to_client failed: invalid fd or null resp";
+                return -1;
+            }
+            ssize_t n = ::write(client_fd, resp, std::strlen(resp));
+            if(n < 0) {
+                m_err_msg = std::string("write failed: ") + std::strerror(errno);
+            }
+            return n;
         }
+        // 函数重载2
         ssize_t send_to_client(int client_fd, std::string& resp) {
-
+            if(client_fd < 0) {
+                m_err_msg = "send_to_client failed: invalid fd";
+                return -1;
+            }
+            ssize_t n = ::write(client_fd, resp.data(), resp.size());
+            if(n < 0) {
+                m_err_msg = std::string("write failed: ") + std::strerror(errno);
+            }
+            return 0;
         }
         std::string get_listen_str() const {
-
+            return m_addr.to_string();
         }
         std::string get_last_error() const {
-    
+            return m_err_msg;
         }
         void stop() {
+            if(m_listen_fd >= 0) {
+                ::close(m_listen_fd);
+                m_listen_fd = -1;
+            }
         }
-}
+};
 
 // 外部函数
 // 1. addr引用传递, 直接修改原对象, ip使用const引用, 只读 
