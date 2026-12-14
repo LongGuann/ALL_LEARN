@@ -38,3 +38,6 @@ video/
 .codex/
 .env
 .env.*
+
+# 忽略本地杂项文件
+07_C++/03_Day/Airpods_Test.txt
