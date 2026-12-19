@@ -105,6 +105,7 @@ void MainWindow::onBtnClicked(const QString &text)
     if (text == "C") {
         edit->clear();
         op.clear();
+        isFinished = false;
         qDebug() << "clicked rest and clear data";
         return;
     }
@@ -116,6 +117,7 @@ void MainWindow::onBtnClicked(const QString &text)
             qDebug() << text;
             op = text;
             edit->setText(edit->text() + op);
+            isFinished = false;
         }
         return;
     }
@@ -152,6 +154,7 @@ void MainWindow::onBtnClicked(const QString &text)
                 edit->setText("Error");
                 qDebug() << "Error";
                 op.clear();
+                isFinished = false;
                 return;
             }
             res = a / b;
