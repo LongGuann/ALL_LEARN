@@ -10,12 +10,19 @@
 #include <QGridLayout>
 #include <QTimer>
 #include <QPixmap>
+#include <QStackedWidget>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    // connect(ui->pushButton, &QPushButton::clicked, this, &MainWindow::onPushButtonClicked);
+    // connect(ui->pushButton_2, &QPushButton::clicked, this, &MainWindow::onPushButton_2Clicked);
+    connect(ui->actionsetting, &QAction::toggled, this, [this]() { onActionsettingToggled(true); });
+    connect(ui->pushButton, &QPushButton::clicked, this, [this]() { onSwitchPage(3); });
+    connect(ui->pushButton_2, &QPushButton::clicked, this, [this]() { onSwitchPage(4); });
+
     setWindowTitle("Qt6 信号与槽练习");
     resize(460, 220);
 
@@ -126,6 +133,30 @@ MainWindow::MainWindow(QWidget *parent)
         // TODO 2: 用 imgLabel->setPixmap(QPixmap(...)) 显示当前下标的图片
         imgLabel->setPixmap(QPixmap(imgList[imgIndex]));
     });
+
+    // 工具栏
+    QPushButton *bt = new QPushButton("格式刷");
+    QLineEdit *ql = new QLineEdit();
+    ui->toolBar->addWidget(bt);
+    ui->toolBar->addWidget(ql);
+
+    // 状态栏显示信息
+
+    // 表格
+    grid->addWidget(ui->tableWidget, 5, 3, 2, 2); // 放到第 5 行，横跨 2 列
+    ui->tableWidget->setColumnCount(2);
+    QStringList mylist;
+    mylist.append("t1");
+    mylist.append("t2");
+    mylist.append("t3");
+    ui->tableWidget->setHorizontalHeaderLabels(mylist);
+
+    ui->tableWidget->setRowCount(14);
+
+    grid->addWidget(ui->stackedWidget, 1, 3, 4, 5);
+    grid->addWidget(ui->pushButton, 2, 3, 3, 1);
+    grid->addWidget(ui->pushButton_2, 2, 4, 3, 1);
+
 }
 
 MainWindow::~MainWindow()
@@ -175,4 +206,25 @@ void MainWindow::onSwitchPage(int pageIndex)
             timerBtn->setText("暂停");
         }
     }
+    if(pageIndex == 3) {
+        ui->stackedWidget->setCurrentIndex(widgetIndex);
+        int num = ui->stackedWidget->count();
+
+        if(widgetIndex < num - 1) widgetIndex++;
+        else widgetIndex = 0;
+    }
+    if(pageIndex == 4) {
+        ui->stackedWidget->setCurrentIndex(widgetIndex);
+        int num = ui->stackedWidget->count();
+
+        if(widgetIndex > 0) --widgetIndex;
+        else widgetIndex = num - 1;
+    }
 }
+
+void MainWindow::onActionsettingToggled(bool arg1)
+{
+    qDebug() << "click setting btn";
+}
+
+

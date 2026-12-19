@@ -29,6 +29,10 @@ private slots:
     void onClicked();
     void onSwitchPage(int pageIndex);
 
+    void onActionsettingToggled(bool arg1);
+
+
+
 private:
     Ui::MainWindow *ui;
 
@@ -42,5 +46,6 @@ private:
     QLabel *imgLabel;
     QStringList imgList;
     int imgIndex = 0;
+    int widgetIndex = 0;
 };
 #endif // MAINWINDOW_H

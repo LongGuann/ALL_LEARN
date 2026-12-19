@@ -4,4 +4,7 @@
         <file>img/2.jpeg</file>
         <file>img/1.jpeg</file>
     </qresource>
+    <qresource prefix="/ico">
+        <file>ico/qingyun-emblem-seal.ico</file>
+    </qresource>
 </RCC>
