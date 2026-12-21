@@ -12,6 +12,9 @@
 
 #include <QDebug>
 
+// 语音
+#include <QtTextToSpeech/QTextToSpeech>
+
 /*
     @file main - Simple-Calculator
 
@@ -48,6 +51,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Rest_Button
     QPushButton *btn_rest = new QPushButton("C", this);             // c
+
+    // Speech
+    textSpeech = new QTextToSpeech(this);
+    textSpeech->say("welcome to math");
 
     // Font
     QFont myFont_18("汉仪文黑", 18);
@@ -171,6 +178,7 @@ void MainWindow::onBtnClicked(const QString &text)
         if (edit->text() == "Error" || isFinished == true) {
             edit->clear();
         }
+        textSpeech->say(text);
         qDebug() << text;
         edit->setText(edit->text() + text);
         isFinished = false;

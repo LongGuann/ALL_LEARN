@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include <QLineEdit>
 #include <QString>
+#include <QtTextToSpeech/QTextToSpeech>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -26,6 +27,7 @@ private:
 
     QLineEdit *edit;
     QString op;                // 保存当前运算符："+" "-" "*" "/"
+    QTextToSpeech *textSpeech;
 
     bool isFinished = false;
 
