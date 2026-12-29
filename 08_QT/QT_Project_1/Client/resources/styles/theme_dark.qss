@@ -1,0 +1,237 @@
+QWidget {
+    font-family: "HYWenHei-85W", "汉仪文黑-85W", "HYWenHei", "汉仪文黑", "Noto Sans CJK SC", sans-serif;
+    font-size: 13px;
+    color: #eef1f7;
+}
+
+#rootFrame {
+    background-color: #0f1117;
+    border: 1px solid #2c3345;
+    border-radius: 12px;
+}
+#rootFrame[maximized="true"] {
+    border-radius: 0px;
+}
+
+#titleBar {
+    background-color: #13161f;
+    border-bottom: 1px solid #2c3345;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+#titleText {
+    font-size: 14px;
+    font-weight: 700;
+    color: #eef1f7;
+}
+
+#winBtnClose { background-color: #ef4444; border: none; border-radius: 6px; }
+#winBtnClose:hover { background-color: #dc2626; }
+#winBtnMin   { background-color: #f59e0b; border: none; border-radius: 6px; }
+#winBtnMin:hover { background-color: #d97706; }
+#winBtnMax   { background-color: #22c55e; border: none; border-radius: 6px; }
+#winBtnMax:hover { background-color: #16a34a; }
+
+#tcpStatusDot {
+    border-radius: 4px;
+    background-color: #ef4444;
+}
+#tcpStatusDot[connected="true"] {
+    background-color: #22c55e;
+}
+#tcpStatusText {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ef4444;
+}
+#tcpStatusText[connected="true"] {
+    color: #22c55e;
+}
+
+#modeSwitchFrame {
+    background-color: #0f1117;
+    border: 1px solid #2c3345;
+    border-radius: 9px;
+}
+#modeSwitchFrame QPushButton {
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #98a2b3;
+    background: transparent;
+}
+#modeSwitchFrame QPushButton:hover {
+    background-color: #262d3d;
+    color: #eef1f7;
+}
+#modeSwitchFrame QPushButton:checked {
+    background-color: #3b82f6;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+#themeSwitchBtn {
+    background-color: #171a23;
+    border: 1px solid #2c3345;
+    border-radius: 7px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #e2e8f0;
+}
+#themeSwitchBtn:hover {
+    background-color: #262d3d;
+}
+
+#clockLabel, #monoMutedLabel {
+    font-family: monospace;
+    font-size: 12px;
+    color: #98a2b3;
+}
+
+#broadcastBar {
+    background-color: #0f1117;
+    border-bottom: 1px solid #2c3345;
+}
+#broadcastText {
+    font-size: 12px;
+    color: #cbd5e1;
+}
+#primaryTag {
+    background-color: #3b82f6;
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#panelCard, #subPanel {
+    background-color: #171a23;
+    border: 1px solid #2c3345;
+    border-radius: 10px;
+}
+#cardHeader {
+    background-color: #1f2430;
+    border-bottom: 1px solid #2c3345;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+#cardFooter {
+    background-color: #1f2430;
+    border-top: 1px solid #2c3345;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+#sectionTitle, #serviceTitle, #dialogHeaderTitle {
+    font-size: 14px;
+    font-weight: 700;
+    color: #eef1f7;
+}
+#mutedLabel, #actionSub {
+    font-size: 12px;
+    color: #98a2b3;
+}
+
+#videoPreview {
+    background-color: #0b0e14;
+    color: #64748b;
+    font-size: 14px;
+}
+
+#statusBadge {
+    padding: 2px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #262d3d;
+    color: #e2e8f0;
+}
+#statusBadge[level="success"] { background-color: #22c55e; color: #ffffff; }
+#statusBadge[level="error"]   { background-color: #ef4444; color: #ffffff; }
+#statusBadge[level="warning"] { background-color: #f59e0b; color: #ffffff; }
+
+#actionPrimaryBtn {
+    background-color: #3b82f6;
+    border: none;
+    border-radius: 9px;
+}
+#actionPrimaryBtn:hover { background-color: #2563eb; }
+#actionPrimaryTitle { color: #ffffff; font-size: 14px; font-weight: 700; }
+#actionPrimarySub   { color: #dbeafe; font-size: 11px; }
+
+#actionSecondaryBtn {
+    background-color: #1f2430;
+    border: 1px solid #2c3345;
+    border-radius: 9px;
+}
+#actionSecondaryBtn:hover { background-color: #262d3d; }
+#actionTitle { color: #eef1f7; font-size: 14px; font-weight: 700; }
+
+#serviceFeaturedBtn {
+    background-color: #1f2430;
+    border: 2px solid #3b82f6;
+    border-radius: 9px;
+}
+#serviceFeaturedBtn:hover { background-color: #262d3d; }
+
+#serviceItemBtn {
+    background-color: #1f2430;
+    border: 1px solid #2c3345;
+    border-radius: 9px;
+}
+#serviceItemBtn:hover { background-color: #262d3d; }
+
+#receiptList {
+    background-color: #13161f;
+    border: 1px solid #2c3345;
+    border-radius: 8px;
+    padding: 4px;
+    outline: none;
+}
+#receiptList::item {
+    background-color: #171a23;
+    border: 1px solid #2c3345;
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin: 3px 2px;
+    font-size: 12px;
+    color: #eef1f7;
+}
+
+QDialog {
+    background-color: #171a23;
+}
+QLineEdit, QComboBox, QDateEdit, QSpinBox, QDoubleSpinBox, QTextEdit {
+    background-color: #0f1117;
+    border: 1px solid #2c3345;
+    border-radius: 7px;
+    padding: 6px 9px;
+    color: #eef1f7;
+}
+QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QTextEdit:focus {
+    border-color: #3b82f6;
+}
+#photoPreviewBox {
+    border: 1px dashed #3b82f6;
+    border-radius: 8px;
+    color: #98a2b3;
+    background-color: #0f1117;
+}
+#primaryBtn {
+    background-color: #3b82f6;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-weight: 600;
+}
+#primaryBtn:hover { background-color: #2563eb; }
+#secondaryBtn {
+    background-color: #262d3d;
+    color: #e2e8f0;
+    border: 1px solid #2c3345;
+    border-radius: 7px;
+    padding: 7px 14px;
+}
+#secondaryBtn:hover { background-color: #333c50; }

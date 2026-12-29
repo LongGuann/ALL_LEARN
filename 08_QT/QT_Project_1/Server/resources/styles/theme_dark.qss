@@ -1,0 +1,209 @@
+QWidget {
+    font-family: "HYWenHei-85W", "汉仪文黑-85W", "HYWenHei", "汉仪文黑", "Noto Sans CJK SC", sans-serif;
+    font-size: 13px;
+    color: #eef1f7;
+}
+
+#rootFrame {
+    background-color: #0f1117;
+    border: 1px solid #2c3345;
+    border-radius: 12px;
+}
+#rootFrame[maximized="true"] {
+    border-radius: 0px;
+}
+
+#titleBar {
+    background-color: #13161f;
+    border-bottom: 1px solid #2c3345;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+#titleText {
+    font-size: 14px;
+    font-weight: 700;
+    color: #eef1f7;
+}
+
+#winBtnClose { background-color: #ef4444; border: none; border-radius: 6px; }
+#winBtnClose:hover { background-color: #dc2626; }
+#winBtnMin   { background-color: #f59e0b; border: none; border-radius: 6px; }
+#winBtnMin:hover { background-color: #d97706; }
+#winBtnMax   { background-color: #22c55e; border: none; border-radius: 6px; }
+#winBtnMax:hover { background-color: #16a34a; }
+
+#tcpStatusDot { border-radius: 4px; background-color: #ef4444; }
+#tcpStatusDot[connected="true"] { background-color: #22c55e; }
+#tcpStatusText { font-size: 12px; font-weight: 600; color: #ef4444; }
+#tcpStatusText[connected="true"] { color: #22c55e; }
+
+#monoBadge {
+    font-family: monospace;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 9px;
+    background-color: #1f2430;
+    border: 1px solid #2c3345;
+    color: #98a2b3;
+}
+#monoMutedLabel { font-family: monospace; font-size: 12px; color: #98a2b3; }
+#monoBoldLabel  { font-family: monospace; font-size: 12px; font-weight: 700; color: #eef1f7; }
+
+#themeSwitchBtn {
+    background-color: #171a23;
+    border: 1px solid #2c3345;
+    border-radius: 7px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #e2e8f0;
+}
+#themeSwitchBtn:hover { background-color: #262d3d; }
+
+#panelCard {
+    background-color: #171a23;
+    border: 1px solid #2c3345;
+    border-radius: 10px;
+}
+#sectionTitle {
+    font-size: 14px;
+    font-weight: 700;
+    color: #eef1f7;
+}
+#mutedLabel {
+    font-size: 12px;
+    color: #98a2b3;
+}
+
+#dotSuccess { background-color: #22c55e; border-radius: 4px; }
+#dotWarning { background-color: #f59e0b; border-radius: 4px; }
+#dotError   { background-color: #ef4444; border-radius: 4px; }
+
+#statBadgeDefault, #statBadgeWarning, #statBadgeError {
+    padding: 2px 9px;
+    border-radius: 9px;
+    font-size: 12px;
+    background-color: #1f2430;
+    border: 1px solid #2c3345;
+}
+#statBadgeDefault { color: #cbd5e1; }
+#statBadgeWarning { color: #f59e0b; }
+#statBadgeError   { color: #ef4444; }
+
+#primaryBtn {
+    background-color: #3b82f6;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 14px;
+    font-weight: 600;
+}
+#primaryBtn:hover { background-color: #2563eb; }
+
+QTextEdit {
+    background-color: #0f1117;
+    border: 1px solid #2c3345;
+    border-radius: 7px;
+    padding: 6px 8px;
+    color: #eef1f7;
+}
+QTextEdit:focus { border-color: #3b82f6; }
+
+#historyList {
+    background-color: #13161f;
+    border: 1px solid #2c3345;
+    border-radius: 7px;
+    font-size: 12px;
+    color: #98a2b3;
+}
+
+QTabWidget::pane {
+    border: 1px solid #2c3345;
+    border-radius: 8px;
+    background-color: #171a23;
+}
+QTabBar::tab {
+    background-color: #13161f;
+    border: 1px solid #2c3345;
+    border-bottom: none;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    padding: 6px 12px;
+    margin-right: 4px;
+    color: #98a2b3;
+    font-size: 12px;
+}
+QTabBar::tab:selected {
+    background-color: #3b82f6;
+    color: #ffffff;
+    border-color: #3b82f6;
+    font-weight: 600;
+}
+
+#dataTable {
+    background-color: #171a23;
+    border: none;
+    font-size: 12px;
+    color: #eef1f7;
+}
+#dataTable::item {
+    border-bottom: 1px solid #2c3345;
+    padding: 6px;
+}
+QHeaderView::section {
+    background-color: #1f2430;
+    color: #98a2b3;
+    font-weight: 600;
+    border: none;
+    border-bottom: 1px solid #2c3345;
+    padding: 7px 8px;
+}
+
+QCalendarWidget QWidget {
+    background-color: #171a23;
+    alternate-background-color: #1f2430;
+    color: #eef1f7;
+}
+QCalendarWidget QWidget#qt_calendar_navigationbar {
+    background-color: #2563eb;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    min-height: 34px;
+    padding: 2px 6px;
+}
+QCalendarWidget QToolButton {
+    color: #ffffff;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 8px;
+}
+QCalendarWidget QToolButton:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+QCalendarWidget QToolButton::menu-indicator {
+    image: none;
+}
+QCalendarWidget QSpinBox {
+    background-color: #1d4ed8;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 6px;
+    selection-background-color: #3b82f6;
+    selection-color: #ffffff;
+}
+QCalendarWidget QMenu {
+    background-color: #171a23;
+    color: #eef1f7;
+    border: 1px solid #2c3345;
+}
+QCalendarWidget QAbstractItemView:enabled {
+    color: #eef1f7;
+    background-color: #171a23;
+    selection-background-color: #3b82f6;
+    selection-color: #ffffff;
+}
+QCalendarWidget QAbstractItemView:disabled {
+    color: #4b5563;
+}

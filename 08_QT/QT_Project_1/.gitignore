@@ -1,0 +1,21 @@
+# 构建产物
+build/
+cmake-build-*/
+out/
+
+# IDE 与编辑器本地配置
+CMakeLists.txt.user*
+.vscode/
+.idea/
+*.autosave
+
+# 运行期数据与日志
+*.db
+*.db-wal
+*.db-shm
+*.log
+data/
+
+# 大体积 AI 模型权重（按 README 说明自行放置于 assets/models/）
+assets/models/*.onnx
+tools/models/*.onnx

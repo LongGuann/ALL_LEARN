@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>本地人脸识别考勤与门禁系统 — Qt6 UI 设计原型（离线版）</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0f1117;
+      --surface: #171a23;
+      --surface-alt: #1f2430;
+      --sidebar: #13161f;
+      --border: #2c3345;
+      --fg: #eef1f7;
+      --muted: #98a2b3;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --secondary: #262d3d;
+      --secondary-fg: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --sidebar: #eef2f7;
+      --border: #d7dee8;
+      --fg: #111827;
+      --muted: #5b6577;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #e8edf5;
+      --secondary-fg: #1e293b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+    }
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--fg);
+    }
+    button { cursor: pointer; border: none; background: transparent; }
+
+    .container { max-width: 1260px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .header {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .muted { color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13px; }
+    .font-bold { font-weight: 600; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+    .badge-primary { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+    .badge-success { background: var(--success); color: #fff; border-color: transparent; }
+    .badge-error { background: var(--error); color: #fff; border-color: transparent; }
+    .badge-warning { background: var(--warning); color: #fff; border-color: transparent; }
+
+    .qt-tag {
+      display: none;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border: 1px solid var(--border);
+    }
+    body.show-qt .qt-tag { display: inline-flex; }
+
+    .nav-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn:hover { background: var(--secondary); color: var(--fg); }
+    .nav-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    .ctrl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .win-bar {
+      padding: 10px 16px;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-radius: 12px 12px 0 0;
+    }
+    .dots { display: inline-flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .broadcast-bar {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+      padding: 16px;
+    }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+    @media (max-width: 960px) {
+      .col-7, .col-5, .col-8, .col-4 { grid-column: span 12; }
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-weight: 500;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:hover { background: var(--secondary); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: transparent;
+    }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .action-grid { grid-template-columns: 1fr; }
+    }
+    .action-btn {
+      padding: 12px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: transparent;
+    }
+    .action-btn.primary:hover { opacity: 0.92; }
+
+    .service-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+    .service-btn:hover { background: var(--secondary); }
+    .service-btn.featured {
+      border: 2px solid var(--primary);
+      padding: 12px;
+    }
+
+    .log-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .log-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      outline: none;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-day {
+      padding: 6px 2px;
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+    }
+    .cal-day:hover { background: var(--secondary); }
+    .cal-day.selected { background: var(--primary); color: var(--primary-fg); font-weight: 700; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    tbody tr:hover { background: var(--surface); }
+
+    .arch-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 960px) {
+      .arch-steps { grid-template-columns: 1fr; }
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 760px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .hidden { display: none !important; }
+    .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .p-3 { padding: 14px; }
+    .divider-b { border-bottom: 1px solid var(--border); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-error { color: var(--error); }
+    .text-primary { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="card header">
+      <div>
+        <div class="flex-row">
+          <h1>本地人脸识别考勤 &amp; 门禁系统 — Qt6 UI 设计原型</h1>
+          <span class="badge mono">Offline YuNet + SFace</span>
+        </div>
+        <div class="text-xs muted" style="margin-top: 3px;">
+          离线交互原型：客户端提交入职/审批会实时进入服务端队列；服务端发送广播会即时推送到客户端公告栏。
+        </div>
+      </div>
+      <div class="flex-row">
+        <div class="nav-group">
+          <button id="nav-client" class="nav-btn active" onclick="switchView('client')">员工客户端 (Client)</button>
+          <button id="nav-server" class="nav-btn" onclick="switchView('server')">
+            <span>后台服务端 (Server)</span>
+            <span id="server-pending-badge" class="badge badge-error mono" style="padding: 0 6px;">4</span>
+          </button>
+          <button id="nav-arch" class="nav-btn" onclick="switchView('arch')">本地模型与通信链路</button>
+        </div>
+        <label class="ctrl-pill">
+          <input type="checkbox" onchange="document.body.classList.toggle('show-qt', this.checked)" />
+          <span>显示 Qt 控件标注</span>
+        </label>
+        <button class="ctrl-pill" onclick="toggleTheme()" id="theme-btn">切换亮色主题</button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: CLIENT                                            -->
+    <!-- ========================================================= -->
+    <section id="view-client">
+      <div class="card">
+        <div class="win-bar">
+          <div class="flex-row">
+            <span class="dots">
+              <span class="dot" style="background: var(--error);"></span>
+              <span class="dot" style="background: var(--warning);"></span>
+              <span class="dot" style="background: var(--success);"></span>
+            </span>
+            <span class="font-bold text-xs">FaceGate Client — 员工考勤与门禁终端</span>
+            <span class="qt-tag mono">QMainWindow</span>
+          </div>
+          <div class="flex-row text-xs">
+            <span class="flex-row text-success" style="gap: 5px;">
+              <span class="status-dot" style="background: var(--success);"></span>
+              TCP 已连接 127.0.0.1:8888
+            </span>
+            <div class="nav-group" style="padding: 2px;">
+              <button id="mode-attendance" class="nav-btn active" style="padding: 3px 8px;" onclick="setClientMode('attendance')">考勤模式</button>
+              <button id="mode-access" class="nav-btn" style="padding: 3px 8px;" onclick="setClientMode('access')">门禁模式</button>
+            </div>
+            <span id="client-clock" class="mono muted">08:52:14</span>
+          </div>
+        </div>
+
+        <div class="broadcast-bar text-xs">
+          <div class="flex-row" style="min-width: 0; flex: 1;">
+            <span class="badge badge-primary" style="border-radius: 6px;">系统广播</span>
+            <span id="client-broadcast-text" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              【行政通知】本周五 17:30 进行月度考勤核对，请有请假或外勤的同事及时提交线上审批。
+            </span>
+          </div>
+          <span class="qt-tag mono">QLabel (lblBroadcast)</span>
+        </div>
+
+        <div class="grid-12">
+          <!-- Left: Camera + Actions -->
+          <div class="col-7 stack">
+            <div class="panel" style="overflow: hidden;">
+              <div class="flex-between text-xs divider-b" style="padding: 8px 12px;">
+                <div class="flex-row">
+                  <span class="font-bold">实时摄像头画面 (640×480 @ 30fps)</span>
+                  <span class="qt-tag mono">QLabel / OpenCV QImage</span>
+                </div>
+                <label class="flex-row muted" style="cursor: pointer; gap: 5px;">
+                  <input id="sim-stranger" type="checkbox" onchange="drawCamera()" />
+                  <span>模拟未注册陌生人</span>
+                </label>
+              </div>
+              <canvas id="camera-canvas" style="width: 100%; height: 300px; display: block;"></canvas>
+              <div class="flex-between text-xs" style="padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface);">
+                <div class="flex-row">
+                  <span id="rec-badge" class="badge">就绪</span>
+                  <span id="rec-message">本地 YuNet 已锁定单人正脸，可点击下方按钮发起识别与打卡。</span>
+                </div>
+                <span id="rec-score" class="mono muted">Cosine: -- / 阈值 0.40</span>
+              </div>
+            </div>
+
+            <div class="action-grid">
+              <button class="action-btn primary" onclick="simulateRecognition('clock_in')">
+                <span class="font-bold text-sm">上班打卡</span>
+                <span class="text-xs" style="opacity: 0.85;">抓拍 → TCP → SFace 1:N</span>
+              </button>
+              <button class="action-btn" onclick="simulateRecognition('clock_out')">
+                <span class="font-bold text-sm">下班打卡</span>
+                <span class="text-xs muted">校验工时与早退状态</span>
+              </button>
+              <button class="action-btn" onclick="simulateRecognition('gate_open')">
+                <span class="font-bold text-sm">门禁刷脸开锁</span>
+                <span class="text-xs muted">仅在职白名单放行</span>
+              </button>
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+              <span class="qt-tag mono">QHBoxLayout: btnClockIn / btnClockOut / btnGateVerify</span>
+            </div>
+          </div>
+
+          <!-- Right: Self-Service + Local Logs -->
+          <div class="col-5 stack">
+            <div class="panel p-3 stack">
+              <div class="flex-between">
+                <span class="font-bold text-sm">员工自助业务</span>
+                <span class="qt-tag mono">QGroupBox + QVBoxLayout</span>
+              </div>
+              <button class="service-btn featured" onclick="openModal('register')">
+                <div>
+                  <div class="font-bold text-sm">录入员工信息 (入职注册)</div>
+                  <div class="text-xs muted">采集清晰人脸照片 + 身份资料，提交管理员审核建档</div>
+                </div>
+                <span class="badge badge-primary" style="border-radius: 6px;">打开弹窗</span>
+              </button>
+              <div class="stack-sm">
+                <button class="service-btn" onclick="openModal('leave')">
+                  <span class="font-bold">请假申请</span>
+                  <span class="muted">填写工号/日期/事由 →</span>
+                </button>
+                <button class="service-btn" onclick="openModal('resign')">
+                  <span class="font-bold">离职申请</span>
+                  <span class="muted">审批后自动撤销门禁 →</span>
+                </button>
+                <button class="service-btn" onclick="openModal('advance')">
+                  <span class="font-bold">出差备用金申请</span>
+                  <span class="muted">目的地/天数/金额 →</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel p-3 stack" style="flex: 1;">
+              <div class="flex-between">
+                <span class="font-bold text-sm">本机操作回执</span>
+                <span class="qt-tag mono">QListWidget</span>
+              </div>
+              <ul id="client-log-list" class="log-list">
+                <li class="log-item">
+                  <span>08:45:10 · 张明 (E1001) 上班打卡成功 · 相似度 0.71</span>
+                  <span class="text-success font-bold">正常</span>
+                </li>
+                <li class="log-item">
+                  <span>08:49:02 · 李婷 (E1002) 门禁验证通过 · 继电器放行</span>
+                  <span class="text-success font-bold">放行</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: SERVER                                            -->
+    <!-- ========================================================= -->
+    <section id="view-server" class="hidden">
+      <div class="card">
+        <div class="win-bar">
+          <div class="flex-row">
+            <span class="dots">
+              <span class="dot" style="background: var(--error);"></span>
+              <span class="dot" style="background: var(--warning);"></span>
+              <span class="dot" style="background: var(--success);"></span>
+            </span>
+            <span class="font-bold text-xs">FaceGate Server — 人脸考勤后台管理服务器</span>
+            <span class="qt-tag mono">QTcpServer + QThreadPool</span>
+          </div>
+          <div class="flex-row text-xs">
+            <span class="flex-row text-success" style="gap: 5px;">
+              <span class="status-dot" style="background: var(--success);"></span>
+              监听 0.0.0.0:8888 (2 终端在线)
+            </span>
+            <span class="badge mono">YuNet + SFace 128D</span>
+            <span id="server-gallery-count" class="mono muted">特征库: 4 人</span>
+          </div>
+        </div>
+
+        <!-- Upper: Approvals + Broadcast -->
+        <div class="grid-12 divider-b">
+          <div class="col-8 panel" style="display: flex; flex-direction: column;">
+            <div class="flex-between divider-b" style="padding: 10px 14px;">
+              <div class="flex-row">
+                <span class="font-bold text-sm">待办审批队列</span>
+                <span class="qt-tag mono">QTabWidget + QTableWidget</span>
+              </div>
+              <div class="flex-row" style="gap: 4px;">
+                <button id="atab-register" class="nav-btn active" style="padding: 4px 9px;" onclick="switchApprovalTab('register')">入职注册 (<span id="cnt-register">1</span>)</button>
+                <button id="atab-leave" class="nav-btn" style="padding: 4px 9px;" onclick="switchApprovalTab('leave')">请假申请 (<span id="cnt-leave">1</span>)</button>
+                <button id="atab-resign" class="nav-btn" style="padding: 4px 9px;" onclick="switchApprovalTab('resign')">离职申请 (<span id="cnt-resign">1</span>)</button>
+                <button id="atab-advance" class="nav-btn" style="padding: 4px 9px;" onclick="switchApprovalTab('advance')">出差备用金 (<span id="cnt-advance">1</span>)</button>
+              </div>
+            </div>
+            <div id="approval-list-container" class="p-3 stack-sm"></div>
+          </div>
+
+          <div class="col-4 stack">
+            <div class="panel p-3 stack-sm">
+              <div class="flex-between">
+                <span class="font-bold text-sm">全员广播通知</span>
+                <span class="qt-tag mono">QTextEdit + QPushButton</span>
+              </div>
+              <textarea id="server-broadcast-input" rows="3" class="field-textarea" placeholder="输入要推送给所有在线员工终端的通知内容..."></textarea>
+              <div class="flex-between">
+                <span class="text-xs muted">推送至全部在线 TCP 客户端</span>
+                <button class="btn btn-primary" onclick="sendBroadcast()">广播信息</button>
+              </div>
+              <div id="broadcast-history" class="stack-sm text-xs muted" style="padding-top: 8px; border-top: 1px solid var(--border);">
+                <div>• 08:30 已推送：本周五 17:30 进行月度考勤核对...</div>
+              </div>
+            </div>
+
+            <div class="panel p-3 stack-sm text-xs">
+              <div class="flex-between">
+                <span class="font-bold">本地模型推理参数</span>
+                <span class="qt-tag mono">QDoubleSpinBox</span>
+              </div>
+              <div class="flex-between">
+                <span class="muted">SFace 余弦阈值</span>
+                <span id="threshold-val" class="mono font-bold">0.40</span>
+              </div>
+              <input type="range" min="0.30" max="0.60" step="0.01" value="0.40" oninput="document.getElementById('threshold-val').textContent = Number(this.value).toFixed(2)" />
+              <div class="flex-between muted">
+                <span>防连刷冷却：60 秒</span>
+                <span>迟到界限：09:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lower: Calendar + Employee Table -->
+        <div class="grid-12">
+          <div class="col-4 panel p-3 stack-sm">
+            <div class="flex-between">
+              <span class="font-bold text-sm">考勤日历 (2026年12月)</span>
+              <span class="qt-tag mono">QCalendarWidget</span>
+            </div>
+            <div class="text-xs muted">点击任意日期触发 <code class="mono">clicked(QDate)</code>，联动刷新右侧全员考勤记录。</div>
+            <div class="calendar-grid muted text-xs" style="padding-top: 4px;">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+            <div class="flex-row text-xs muted" style="padding-top: 8px; border-top: 1px solid var(--border); gap: 12px;">
+              <span class="flex-row" style="gap: 4px;"><span class="status-dot" style="background: var(--success);"></span>全员正常</span>
+              <span class="flex-row" style="gap: 4px;"><span class="status-dot" style="background: var(--warning);"></span>含请假/迟到</span>
+              <span class="flex-row" style="gap: 4px;"><span class="status-dot" style="background: var(--error);"></span>含缺勤</span>
+            </div>
+          </div>
+
+          <div class="col-8 panel p-3 stack" style="min-width: 0;">
+            <div class="flex-between">
+              <div class="flex-row">
+                <span class="font-bold text-sm">员工档案与 <span id="selected-date-label" class="mono text-primary">2026-12-29</span> 考勤明细</span>
+                <span class="qt-tag mono">QTableView / SQLite</span>
+              </div>
+              <div id="daily-stats" class="flex-row text-xs"></div>
+            </div>
+            <div style="overflow-x: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>工号</th>
+                    <th>姓名</th>
+                    <th>身份证号</th>
+                    <th>电话</th>
+                    <th>家庭住址</th>
+                    <th>人脸特征</th>
+                    <th>当日考勤(是否缺勤)</th>
+                  </tr>
+                </thead>
+                <tbody id="employee-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: ARCHITECTURE                                      -->
+    <!-- ========================================================= -->
+    <section id="view-arch" class="hidden">
+      <div class="card p-3 stack">
+        <div>
+          <h2 style="margin: 0; font-size: 16px;">去云端 API 后的本地模型 C/S 完整数据流</h2>
+          <div class="text-xs muted" style="margin-top: 4px;">
+            客户端仅负责轻量级人脸检测与抓拍（保证帧率与画质），服务端统一负责特征提取、1:N 比对与数据库裁决（防伪造、易多终端共享）。
+          </div>
+        </div>
+        <div class="arch-steps">
+          <div class="panel p-3 stack-sm">
+            <div class="mono text-xs text-primary">STEP 01 · 客户端采集</div>
+            <div class="font-bold">摄像头 + YuNet 预检</div>
+            <div class="text-xs muted">OpenCV 读取视频帧并跑 230KB YuNet，确认单人正脸且宽度 ≥ 100px，画绿色追踪框。</div>
+          </div>
+          <div class="panel p-3 stack-sm">
+            <div class="mono text-xs text-primary">STEP 02 · TCP 封包</div>
+            <div class="font-bold">定长包头防粘包</div>
+            <div class="text-xs muted">Magic(4B) + Ver(1B) + Type(2B) + Len(4B) + JSON/JPG 经 QTcpSocket 发送。</div>
+          </div>
+          <div class="panel p-3 stack-sm">
+            <div class="mono text-xs text-primary">STEP 03 · 服务端推理</div>
+            <div class="font-bold">Align + SFace 128D</div>
+            <div class="text-xs muted">QThreadPool 工作线程做 5 点对齐并提取 128 维特征，与内存特征库做 1:N 余弦匹配。</div>
+          </div>
+          <div class="panel p-3 stack-sm">
+            <div class="mono text-xs text-primary">STEP 04 · 业务裁决</div>
+            <div class="font-bold">SQLite 事务落库</div>
+            <div class="text-xs muted">校验在职状态、防连刷冷却与迟到/早退规则，写入考勤或门禁记录表。</div>
+          </div>
+          <div class="panel p-3 stack-sm">
+            <div class="mono text-xs text-primary">STEP 05 · 响应与广播</div>
+            <div class="font-bold">单播回执 / 全员推送</div>
+            <div class="text-xs muted">向打卡终端回传识别结果；管理员发送公告时遍历连接池实时广播给全部客户端。</div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="panel p-3 stack-sm text-xs">
+            <div class="font-bold text-sm">本地模型方案对比</div>
+            <div class="card p-3" style="box-shadow: none; border-color: var(--primary);">
+              <div class="font-bold">推荐首选：OpenCV 4.8+ DNN (YuNet + SFace)</div>
+              <div class="muted">纯 C++ 原生 API、零 Python 依赖、两份 ONNX 共约 37 MB、CPU 30+ FPS、最契合 Qt6 CMake 项目。</div>
+            </div>
+            <div class="card p-3" style="box-shadow: none;">
+              <div class="font-bold">二期进阶：ONNX Runtime + SCRFD + ArcFace (w600k_mbf)</div>
+              <div class="muted">512 维特征，戴眼镜/逆光/侧脸鲁棒性更强，可在保留 FaceEngine 接口下平滑升级。</div>
+            </div>
+          </div>
+          <div class="panel p-3 stack-sm text-xs">
+            <div class="font-bold text-sm">SQLite 核心数据表</div>
+            <div class="mono muted stack-sm">
+              <div>• employees(emp_id, name, id_card, phone, address, face_img_path, face_embedding BLOB, status)</div>
+              <div>• attendance_records(id, emp_id, work_date, clock_in_time, clock_out_time, status, similarity)</div>
+              <div>• approval_requests(id, req_type, emp_id, applicant_name, payload_json, face_img_path, review_status)</div>
+              <div>• broadcast_logs(id, content, created_at)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="win-bar" style="border-radius: 0;">
+        <div class="flex-row">
+          <span id="modal-title" class="font-bold text-sm">对话框</span>
+          <span class="qt-tag mono">QDialog</span>
+        </div>
+        <button class="btn" style="padding: 4px 10px;" onclick="closeModal()">关闭</button>
+      </div>
+      <div id="modal-body" class="p-3 stack"></div>
+      <div class="flex-row" style="justify-content: flex-end; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--surface-alt);">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitModal()">提交给服务器</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentView = 'client';
+    let clientMode = 'attendance';
+    let activeApprovalTab = 'register';
+    let activeModalType = null;
+    let selectedDate = '2026-12-29';
+
+    const employees = [
+      { id: 'E1001', name: '张明', idCard: '44010619980512****', phone: '13800138001', address: '广州市天河区科韵路18号', active: true },
+      { id: 'E1002', name: '李婷', idCard: '44030519991103****', phone: '13900139002', address: '广州市海珠区新港东路62号', active: true },
+      { id: 'E1003', name: '王浩', idCard: '43010219970821****', phone: '13700137003', address: '广州市越秀区东风中路99号', active: true },
+      { id: 'E1004', name: '陈雪', idCard: '42011120000215****', phone: '13600136004', address: '广州市番禺区大学城外环路', active: true }
+    ];
+
+    const attendanceByDate = {
+      '2026-12-28': { E1001: '正常 (08:50 / 18:05)', E1002: '正常 (08:55 / 18:10)', E1003: '正常 (08:48 / 18:02)', E1004: '正常 (08:59 / 18:15)' },
+      '2026-12-29': { E1001: '正常 (08:45 / 未下班)', E1002: '迟到 (09:12 / 未下班)', E1003: '请假 (事假已批)', E1004: '缺勤 (未打卡)' },
+      '2026-12-25': { E1001: '正常 (08:40 / 18:01)', E1002: '正常 (08:52 / 18:08)', E1003: '缺勤 (未打卡)', E1004: '正常 (08:55 / 18:20)' }
+    };
+
+    const approvals = {
+      register: [
+        { id: 'REG-01', name: '林子轩', idCard: '44010520010319****', phone: '13588881234', address: '广州市白云区机场路88号', quality: '单人正脸 · 清晰度 96%' }
+      ],
+      leave: [
+        { id: 'LV-01', empId: 'E1002', name: '李婷', leaveType: '年假', range: '2026-12-30 ~ 2026-12-31', reason: '返乡探亲' }
+      ],
+      resign: [
+        { id: 'RS-01', empId: 'E1004', name: '陈雪', leaveDate: '2027-01-15', reason: '个人职业规划发展，已完成代码交接' }
+      ],
+      advance: [
+        { id: 'AD-01', empId: 'E1001', name: '张明', dest: '深圳南山客户现场', amount: '¥ 2,400', reason: '现场联调门禁部署差旅住宿' }
+      ]
+    };
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '切换亮色主题' : '切换暗色主题';
+      drawCamera();
+    }
+
+    function switchView(view) {
+      currentView = view;
+      ['client', 'server', 'arch'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+        document.getElementById('nav-' + v).classList.toggle('active', v === view);
+      });
+      if (view === 'client') setTimeout(drawCamera, 20);
+      if (view === 'server') {
+        renderApprovals();
+        renderCalendar();
+        renderEmployeeTable();
+      }
+    }
+
+    function setClientMode(mode) {
+      clientMode = mode;
+      document.getElementById('mode-attendance').classList.toggle('active', mode === 'attendance');
+      document.getElementById('mode-access').classList.toggle('active', mode === 'access');
+      drawCamera();
+    }
+
+    let scanY = 0;
+    function drawCamera() {
+      const canvas = document.getElementById('camera-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, rect.width || 560);
+      const h = 300;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--sidebar').trim();
+      const border = cs.getPropertyValue('--border').trim();
+      const fg = cs.getPropertyValue('--fg').trim();
+      const muted = cs.getPropertyValue('--muted').trim();
+      const success = cs.getPropertyValue('--success').trim();
+      const error = cs.getPropertyValue('--error').trim();
+      const primary = cs.getPropertyValue('--primary').trim();
+
+      const isStranger = document.getElementById('sim-stranger')?.checked;
+      const boxColor = isStranger ? error : success;
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = border;
+      ctx.globalAlpha = 0.35;
+      for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+
+      const cx = w / 2, cy = h / 2 - 8;
+      ctx.fillStyle = border;
+      ctx.beginPath(); ctx.ellipse(cx, cy + 92, 72, 48, 0, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, cy, 46, 58, 0, 0, Math.PI * 2); ctx.fill();
+
+      const bx = cx - 64, by = cy - 72, bw = 128, bh = 148, corner = 18;
+      ctx.strokeStyle = boxColor;
+      ctx.lineWidth = 2;
+      const drawCorner = (x1, y1, dx, dy) => {
+        ctx.beginPath(); ctx.moveTo(x1 + dx, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 + dy); ctx.stroke();
+      };
+      drawCorner(bx, by, corner, corner);
+      drawCorner(bx + bw, by, -corner, corner);
+      drawCorner(bx, by + bh, corner, -corner);
+      drawCorner(bx + bw, by + bh, -corner, -corner);
+
+      ctx.globalAlpha = 0.28;
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = primary;
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(bx + 4, by + (scanY % bh));
+      ctx.lineTo(bx + bw - 4, by + (scanY % bh));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      const pts = [[cx - 18, cy - 12], [cx + 18, cy - 12], [cx, cy + 6], [cx - 14, cy + 26], [cx + 14, cy + 26]];
+      ctx.fillStyle = boxColor;
+      pts.forEach(([px, py]) => { ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill(); });
+
+      ctx.font = '12px monospace';
+      const label = isStranger ? 'YuNet 0.97 | 陌生人候选' : 'YuNet 0.99 | 正脸清晰';
+      const tw = ctx.measureText(label).width + 12;
+      ctx.fillStyle = boxColor;
+      ctx.fillRect(bx, by - 22, tw, 20);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, bx + 6, by - 8);
+
+      ctx.fillStyle = fg;
+      ctx.fillText(`MODE: ${clientMode === 'attendance' ? 'ATTENDANCE' : 'ACCESS_GATE'}`, 12, 22);
+      ctx.fillStyle = muted;
+      ctx.fillText('DETECTOR: face_detection_yunet_2023mar.onnx | 30 FPS', 12, h - 12);
+    }
+
+    setInterval(() => {
+      scanY = (scanY + 2) % 148;
+      if (currentView === 'client') drawCamera();
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('client-clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }, 80);
+
+    window.addEventListener('resize', () => { if (currentView === 'client') drawCamera(); });
+
+    function simulateRecognition(action) {
+      const isStranger = document.getElementById('sim-stranger').checked;
+      const badge = document.getElementById('rec-badge');
+      const msg = document.getElementById('rec-message');
+      const score = document.getElementById('rec-score');
+      const logList = document.getElementById('client-log-list');
+      const nowStr = document.getElementById('client-clock').textContent;
+
+      if (isStranger) {
+        badge.textContent = '识别失败';
+        badge.className = 'badge badge-error';
+        msg.textContent = '未在员工特征库中匹配到身份（拒绝打卡 / 门禁不开锁），请先点击「录入员工信息」。';
+        score.textContent = 'Cosine: 0.19 < 0.40';
+        const li = document.createElement('li');
+        li.className = 'log-item';
+        li.innerHTML = `<span>${nowStr} · 陌生人脸核验失败 · 相似度 0.19</span><span class="text-error font-bold">拒绝</span>`;
+        logList.prepend(li);
+        return;
+      }
+
+      const labels = {
+        clock_in: ['上班打卡成功', '张明 (E1001) 上班打卡已落库', '0.73'],
+        clock_out: ['下班打卡成功', '张明 (E1001) 下班打卡已记录', '0.71'],
+        gate_open: ['门禁已放行', '张明 (E1001) 在职白名单核验通过，开锁 3 秒', '0.75']
+      }[action];
+
+      badge.textContent = labels[0];
+      badge.className = 'badge badge-success';
+      msg.textContent = labels[1];
+      score.textContent = `Cosine: ${labels[2]} >= 0.40`;
+
+      const li = document.createElement('li');
+      li.className = 'log-item';
+      li.innerHTML = `<span>${nowStr} · ${labels[1]} · 相似度 ${labels[2]}</span><span class="text-success font-bold">通过</span>`;
+      logList.prepend(li);
+      if (logList.children.length > 5) logList.lastElementChild.remove();
+    }
+
+    function openModal(type) {
+      activeModalType = type;
+      const titleMap = { register: '录入员工信息（入职注册）', leave: '提交请假申请', resign: '提交离职申请', advance: '提交出差备用金申请' };
+      document.getElementById('modal-title').textContent = titleMap[type];
+      const body = document.getElementById('modal-body');
+
+      if (type === 'register') {
+        body.innerHTML = `
+          <div class="two-col">
+            <div class="panel p-3 stack-sm" style="align-items: center; justify-content: center; text-align: center;">
+              <div style="width: 96px; height: 112px; border: 1px dashed var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center;" class="muted text-xs">人像预览<br/>224×224</div>
+              <div class="flex-row">
+                <button type="button" class="btn btn-primary" style="padding: 4px 8px;" onclick="this.parentElement.nextElementSibling.textContent='已抓拍：单人正脸 · 清晰'">摄像头抓拍</button>
+                <button type="button" class="btn" style="padding: 4px 8px;" onclick="this.parentElement.nextElementSibling.textContent='已选图 · YuNet 质检通过'">选图</button>
+              </div>
+              <div class="text-xs text-success">已抓拍：单人正脸 · 质检通过</div>
+            </div>
+            <div class="stack-sm">
+              <div><div class="muted text-xs">姓名 *</div><input id="f-name" class="field-input" value="周子豪" /></div>
+              <div><div class="muted text-xs">身份证号码 *</div><input id="f-idcard" class="field-input mono" value="440106200109182314" /></div>
+              <div><div class="muted text-xs">联系电话 *</div><input id="f-phone" class="field-input mono" value="13822229999" /></div>
+              <div><div class="muted text-xs">家庭住址 *</div><input id="f-addr" class="field-input" value="广州市黄埔区科学大道100号" /></div>
+            </div>
+          </div>`;
+      } else if (type === 'leave') {
+        body.innerHTML = `
+          <div class="two-col">
+            <div><div class="muted text-xs">工号</div><input id="f-empid" class="field-input mono" value="E1001" /></div>
+            <div><div class="muted text-xs">姓名</div><input id="f-name" class="field-input" value="张明" /></div>
+            <div><div class="muted text-xs">请假类型</div><select id="f-type" class="field-select"><option>事假</option><option>病假</option><option>年假</option><option>调休</option></select></div>
+            <div><div class="muted text-xs">起止日期</div><input id="f-range" class="field-input mono" value="2026-12-30 ~ 2026-12-30" /></div>
+          </div>
+          <div><div class="muted text-xs">请假事由</div><textarea id="f-reason" rows="2" class="field-textarea">家中有事需请假一天</textarea></div>`;
+      } else if (type === 'resign') {
+        body.innerHTML = `
+          <div class="two-col">
+            <div><div class="muted text-xs">工号</div><input id="f-empid" class="field-input mono" value="E1003" /></div>
+            <div><div class="muted text-xs">姓名</div><input id="f-name" class="field-input" value="王浩" /></div>
+          </div>
+          <div><div class="muted text-xs">预计最后工作日</div><input id="f-date" class="field-input mono" value="2027-01-20" /></div>
+          <div><div class="muted text-xs">离职原因与交接说明</div><textarea id="f-reason" rows="2" class="field-textarea">个人发展规划，项目文档已整理完毕</textarea></div>`;
+      } else {
+        body.innerHTML = `
+          <div class="two-col">
+            <div><div class="muted text-xs">工号</div><input id="f-empid" class="field-input mono" value="E1002" /></div>
+            <div><div class="muted text-xs">姓名</div><input id="f-name" class="field-input" value="李婷" /></div>
+            <div><div class="muted text-xs">出差地点</div><input id="f-dest" class="field-input" value="上海浦东软件园" /></div>
+            <div><div class="muted text-xs">申请金额 (¥)</div><input id="f-amount" class="field-input mono" value="¥ 3,200" /></div>
+          </div>
+          <div><div class="muted text-xs">用途说明</div><textarea id="f-reason" rows="2" class="field-textarea">4 天客户现场部署差旅与交通备用金</textarea></div>`;
+      }
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      activeModalType = null;
+    }
+
+    function submitModal() {
+      const nowStr = document.getElementById('client-clock').textContent.slice(0, 5);
+      const logList = document.getElementById('client-log-list');
+      let summary = '';
+
+      if (activeModalType === 'register') {
+        const name = document.getElementById('f-name').value || '新员工';
+        approvals.register.unshift({
+          id: 'REG-' + Math.floor(10 + Math.random() * 89),
+          name,
+          idCard: (document.getElementById('f-idcard').value || '').slice(0, 14) + '****',
+          phone: document.getElementById('f-phone').value,
+          address: document.getElementById('f-addr').value,
+          quality: '单人正脸 · 清晰度 98%'
+        });
+        summary = `已提交入职注册申请 (${name})，等待管理员审核`;
+      } else if (activeModalType === 'leave') {
+        const name = document.getElementById('f-name').value;
+        approvals.leave.unshift({
+          id: 'LV-' + Math.floor(10 + Math.random() * 89),
+          empId: document.getElementById('f-empid').value,
+          name,
+          leaveType: document.getElementById('f-type').value,
+          range: document.getElementById('f-range').value,
+          reason: document.getElementById('f-reason').value
+        });
+        summary = `已提交请假申请 (${name})，等待管理员审核`;
+      } else if (activeModalType === 'resign') {
+        const name = document.getElementById('f-name').value;
+        approvals.resign.unshift({
+          id: 'RS-' + Math.floor(10 + Math.random() * 89),
+          empId: document.getElementById('f-empid').value,
+          name,
+          leaveDate: document.getElementById('f-date').value,
+          reason: document.getElementById('f-reason').value
+        });
+        summary = `已提交离职申请 (${name})，等待管理员审核`;
+      } else {
+        const name = document.getElementById('f-name').value;
+        approvals.advance.unshift({
+          id: 'AD-' + Math.floor(10 + Math.random() * 89),
+          empId: document.getElementById('f-empid').value,
+          name,
+          dest: document.getElementById('f-dest').value,
+          amount: document.getElementById('f-amount').value,
+          reason: document.getElementById('f-reason').value
+        });
+        summary = `已提交出差备用金申请 (${name})，等待管理员审核`;
+      }
+
+      const li = document.createElement('li');
+      li.className = 'log-item';
+      li.innerHTML = `<span>${nowStr} · ${summary}</span><span class="text-warning font-bold">待审核</span>`;
+      logList.prepend(li);
+      updatePendingCounts();
+      closeModal();
+    }
+
+    function updatePendingCounts() {
+      const total = approvals.register.length + approvals.leave.length + approvals.resign.length + approvals.advance.length;
+      document.getElementById('server-pending-badge').textContent = total;
+      ['register', 'leave', 'resign', 'advance'].forEach(k => {
+        document.getElementById('cnt-' + k).textContent = approvals[k].length;
+      });
+      document.getElementById('server-gallery-count').textContent = `特征库: ${employees.filter(e => e.active).length} 人`;
+    }
+
+    function switchApprovalTab(tab) {
+      activeApprovalTab = tab;
+      ['register', 'leave', 'resign', 'advance'].forEach(t => {
+        document.getElementById('atab-' + t).classList.toggle('active', t === tab);
+      });
+      renderApprovals();
+    }
+
+    function renderApprovals() {
+      const container = document.getElementById('approval-list-container');
+      const items = approvals[activeApprovalTab];
+      updatePendingCounts();
+
+      if (!items.length) {
+        container.innerHTML = `<div class="muted text-xs" style="padding: 28px; text-align: center;">当前分类暂无待审批记录（可切回「员工客户端」提交一条测试）。</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item, idx) => {
+        let detail = '';
+        if (activeApprovalTab === 'register') {
+          detail = `
+            <div class="flex-row" style="align-items: flex-start;">
+              <div style="width: 48px; height: 56px; border: 1px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center;" class="muted text-xs">人脸照</div>
+              <div>
+                <div class="font-bold">${item.name} <span class="mono muted">(${item.id})</span> · <span class="text-success">${item.quality}</span></div>
+                <div class="muted text-xs">身份证：${item.idCard} · 电话：${item.phone}</div>
+                <div class="muted text-xs">住址：${item.address}</div>
+              </div>
+            </div>`;
+        } else if (activeApprovalTab === 'leave') {
+          detail = `<div><div class="font-bold">${item.name} (${item.empId}) · <span class="text-warning">${item.leaveType}</span> · ${item.range}</div><div class="muted text-xs">事由：${item.reason}</div></div>`;
+        } else if (activeApprovalTab === 'resign') {
+          detail = `<div><div class="font-bold">${item.name} (${item.empId}) · 预计离职日期：${item.leaveDate}</div><div class="muted text-xs">说明：${item.reason}</div></div>`;
+        } else {
+          detail = `<div><div class="font-bold">${item.name} (${item.empId}) · ${item.dest} · <span class="mono text-primary">${item.amount}</span></div><div class="muted text-xs">用途：${item.reason}</div></div>`;
+        }
+
+        return `
+          <div class="card p-3 flex-between" style="box-shadow: none;">
+            <div style="flex: 1; min-width: 220px;">${detail}</div>
+            <div class="flex-row">
+              <button class="btn btn-primary" onclick="handleApproval('${activeApprovalTab}', ${idx}, true)">${activeApprovalTab === 'register' ? '批准并提取特征入库' : '批准'}</button>
+              <button class="btn" onclick="handleApproval('${activeApprovalTab}', ${idx}, false)">驳回</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function handleApproval(type, idx, approved) {
+      const [item] = approvals[type].splice(idx, 1);
+      if (approved && type === 'register') {
+        const nextId = 'E' + (1001 + employees.length);
+        employees.push({ id: nextId, name: item.name, idCard: item.idCard, phone: item.phone, address: item.address, active: true });
+        if (!attendanceByDate[selectedDate]) attendanceByDate[selectedDate] = {};
+        attendanceByDate[selectedDate][nextId] = '新入职 (特征已激活)';
+      } else if (approved && type === 'resign') {
+        const emp = employees.find(e => e.id === item.empId);
+        if (emp) emp.active = false;
+      } else if (approved && type === 'leave') {
+        if (!attendanceByDate[selectedDate]) attendanceByDate[selectedDate] = {};
+        attendanceByDate[selectedDate][item.empId] = `请假 (${item.leaveType}已批)`;
+      }
+      renderApprovals();
+      renderEmployeeTable();
+    }
+
+    function sendBroadcast() {
+      const input = document.getElementById('server-broadcast-input');
+      const text = input.value.trim();
+      if (!text) return;
+      document.getElementById('client-broadcast-text').textContent = `【管理员实时广播】${text}`;
+      const hist = document.getElementById('broadcast-history');
+      const div = document.createElement('div');
+      div.textContent = `• ${document.getElementById('client-clock').textContent.slice(0, 5)} 已推送：${text}`;
+      hist.prepend(div);
+      input.value = '';
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      let html = '<div></div>';
+      for (let d = 1; d <= 31; d++) {
+        const dateStr = `2026-12-${String(d).padStart(2, '0')}`;
+        const isSel = dateStr === selectedDate;
+        let dot = '';
+        if (dateStr === '2026-12-29' || dateStr === '2026-12-25') dot = '<span class="status-dot" style="background: var(--error);"></span>';
+        else if (dateStr === '2026-12-28') dot = '<span class="status-dot" style="background: var(--success);"></span>';
+        html += `<button class="cal-day ${isSel ? 'selected' : ''}" onclick="selectDate('${dateStr}')"><span>${d}</span>${dot}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function selectDate(dateStr) {
+      selectedDate = dateStr;
+      document.getElementById('selected-date-label').textContent = dateStr;
+      renderCalendar();
+      renderEmployeeTable();
+    }
+
+    function renderEmployeeTable() {
+      const tbody = document.getElementById('employee-table-body');
+      const dayRec = attendanceByDate[selectedDate] || {};
+      let ok = 0, leave = 0, absent = 0;
+
+      tbody.innerHTML = employees.map(emp => {
+        const statusText = !emp.active ? '已离职 (门禁停用)' : (dayRec[emp.id] || '正常 (08:51 / 18:03)');
+        let cls = 'text-success';
+        if (statusText.includes('缺勤')) { cls = 'text-error font-bold'; absent++; }
+        else if (statusText.includes('迟到') || statusText.includes('请假')) { cls = 'text-warning font-bold'; leave++; }
+        else if (statusText.includes('离职')) { cls = 'muted'; }
+        else ok++;
+
+        return `
+          <tr>
+            <td class="mono">${emp.id}</td>
+            <td class="font-bold">${emp.name}</td>
+            <td class="mono muted">${emp.idCard}</td>
+            <td class="mono muted">${emp.phone}</td>
+            <td class="muted">${emp.address}</td>
+            <td>${emp.active ? '<span class="text-success">128D 已建档</span>' : '<span class="muted">已注销</span>'}</td>
+            <td class="${cls}">${statusText}</td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('daily-stats').innerHTML = `
+        <span class="badge">正常 ${ok}</span>
+        <span class="badge text-warning">请假/迟到 ${leave}</span>
+        <span class="badge text-error">缺勤 ${absent}</span>`;
+    }
+
+    updatePendingCounts();
+    renderCalendar();
+    renderEmployeeTable();
+    drawCamera();
+  </script>
+</body>
+</html>
