@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 project(Client LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Multimedia Network)
 
 qt_standard_project_setup()
 
@@ -11,12 +11,16 @@ qt_add_executable(Client
     client.cpp
     client.h
     client.ui
+    camera/camera_worker.h camera/camera_worker.cpp
+    network/tcp_client.h network/tcp_client.cpp
 )
 
 target_link_libraries(Client
     PRIVATE
         Qt::Core
         Qt::Widgets
+        Qt6::Multimedia
+        Qt6::Network
 )
 
 install(TARGETS Client
